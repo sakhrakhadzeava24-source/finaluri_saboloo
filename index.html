@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SUBCULTURE ARCHIVE // 80s-90s Fashion & Street Style</title>
+
+  <!-- Tumblr-style Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+  <!-- 1. Splide.js CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css">
+
+  <!-- 2. vis-timeline CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vis-timeline@7.7.3/styles/vis-timeline-graph2d.min.css">
+
+  <!-- 3. Leaflet.js CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- Custom Tumblr Aesthetic CSS -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Tumblr Top Navigation Bar -->
+  <header class="tumblr-header">
+    <div class="header-inner">
+      <div class="logo-box">
+        <span class="badge">ARCHIVE.TUMBLR.COM</span>
+        <h1>SUBCULTURE_ZINE // 1980–1999</h1>
+      </div>
+      <nav class="tag-nav" id="subculture-filters">
+        <button class="tag-btn active" data-filter="all">#all_posts</button>
+        <button class="tag-btn" data-filter="punk">#80s_uk_punk</button>
+        <button class="tag-btn" data-filter="goth">#80s_uk_goth</button>
+        <button class="tag-btn" data-filter="harajuku">#90s_harajuku</button>
+        <button class="tag-btn" data-filter="raver">#90s_berlin_rave</button>
+        <button class="tag-btn" data-filter="gopnik">#90s_slavic_gopnik</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Tumblr Blog Layout -->
+  <main class="tumblr-container">
+    
+    <!-- Left Column: Main Feed -->
+    <section class="feed-column">
+
+      <!-- POST 1: Splide.js Gallery -->
+      <article class="tumblr-post" id="gallery-section">
+        <div class="post-meta">
+          <span class="author">@street_style_archive</span>
+          <span class="reblog">reblogged from @fashion_history</span>
+        </div>
+        <h2 class="post-title">01. VISUAL LOOKBOOK // სტილის არქივი</h2>
+        <p class="post-note">აირჩიეთ სლაიდი ან დააჭირეთ რუკის მარკერს შესაბამისი ფოტოს გასახსნელად.</p>
+
+        <div id="subculture-splide" class="splide" aria-label="Subculture Fashion Gallery">
+          <div class="splide__track">
+            <ul class="splide__list" id="splide-list">
+              <!-- სლაიდები გენერირდება JS-ით data/storyData.js-დან -->
+            </ul>
+          </div>
+        </div>
+
+        <div class="post-footer">
+          <span class="notes-count" id="gallery-notes">1,492 notes</span>
+          <div class="post-tags" id="gallery-tags">#lookbook #fashion #archive</div>
+        </div>
+      </article>
+
+      <!-- POST 2: vis-timeline -->
+      <article class="tumblr-post" id="timeline-section">
+        <div class="post-meta">
+          <span class="author">@chrono_scanner</span>
+          <span class="reblog">timeline_module v1.0</span>
+        </div>
+        <h2 class="post-title">02. CHRONOLOGY // სუბკულტურების ქრონოლოგია (1980–1999)</h2>
+        <p class="post-note">დააჭირეთ მოვლენას თაიმლაინზე — რუკა ავტომატურად გადავა შესაბამის ქალაქსა და ლოკაციაზე.</p>
+        
+        <div id="visualization-timeline"></div>
+        
+        <!-- დეტალური ხედვის პანელი -->
+        <div class="timeline-detail-box" id="timeline-detail">
+          <span class="detail-badge">SELECTED EVENT</span>
+          <h3 id="detail-title">აირჩიეთ მოვლენა თაიმლაინზე</h3>
+          <p id="detail-desc">მოვლენაზე დაჭერისას აქ გამოჩნდება დეტალური ისტორიული აღწერა და სტილის ელემენტები.</p>
+        </div>
+
+        <div class="post-footer">
+          <span class="notes-count">845 notes</span>
+          <div class="post-tags">#history #timeline #80s #90s</div>
+        </div>
+      </article>
+
+      <!-- POST 3: Leaflet.js Map -->
+      <article class="tumblr-post" id="map-section">
+        <div class="post-meta">
+          <span class="author">@geo_subcultures</span>
+          <span class="reblog">coordinates_loaded</span>
+        </div>
+        <h2 class="post-title">03. STREET MAP // ეპიცენტრების რუკა</h2>
+        <p class="post-note">დააჭირეთ მარკერს რუკაზე — გალერეაში გაიხსნება ამ ლოკაციის სტილის ფოტო.</p>
+        
+        <div id="subculture-map"></div>
+
+        <div class="post-footer">
+          <span class="notes-count">2,104 notes</span>
+          <div class="post-tags">#london #tokyo #berlin #moscow #locations</div>
+        </div>
+      </article>
+
+      <!-- POST 4: D3.js Data Visualization -->
+      <article class="tumblr-post" id="chart-section">
+        <div class="post-meta">
+          <span class="author">@data_zine</span>
+          <span class="reblog">d3_analytics</span>
+        </div>
+        <h2 class="post-title">04. CULTURAL IMPACT & DIY INDEX // D3.js ანალიტიკა (15 ჩანაწერი)</h2>
+        <p class="post-note">დააჭირეთ გრაფიკის სვეტს — თაიმლაინზე გამოიყოფა შესაბამისი სუბკულტურის მოვლენები.</p>
+        
+        <div id="d3-chart-container"></div>
+        <div class="chart-tooltip" id="chart-tooltip"></div>
+
+        <div class="post-footer">
+          <span class="notes-count">976 notes</span>
+          <div class="post-tags">#dataviz #d3js #subculture_metrics</div>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- Right Column: Tumblr Sidebar -->
+    <aside class="sidebar-column">
+      <div class="tumblr-widget profile-widget">
+        <div class="avatar-placeholder">ZINE_80_90</div>
+        <h3>STREET ARCHIVE</h3>
+        <p>მულტიმედიური ვებ-ისტორია 80-90-იანი წლების საკულტო სუბკულტურებისა და ქუჩის მოდის შესახებ.</p>
+        <div class="sync-status" id="sync-logger">
+          <strong>EVENT LOG:</strong> სისტემა მზადაა.
+        </div>
+      </div>
+
+      <div class="tumblr-widget legend-widget">
+        <h4>SUBCULTURE INDEX</h4>
+        <ul class="legend-list">
+          <li><span class="dot punk"></span> <strong>British Punks (80s):</strong> ტყავი, ქინძისთავები, ტარტანი</li>
+          <li><span class="dot goth"></span> <strong>British Goths (80s):</strong> ბადე, შავი მაქმანი, პლატფორმები</li>
+          <li><span class="dot harajuku"></span> <strong>Harajuku (90s):</strong> Decora, ფერადი ფენები, კიბერ-პანკი</li>
+          <li><span class="dot raver"></span> <strong>Berlin Ravers (90s):</strong> ტექნო, ნეონი, ვინილი, სათვალეები</li>
+          <li><span class="dot gopnik"></span> <strong>Slavic Gopnik (90s):</strong> სპორტული ორეული, კეპი, ტყავის ქურთუკი</li>
+        </ul>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- External Libraries (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vis-timeline@7.7.3/standalone/umd/vis-timeline-graph2d.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+
+  <!-- Main Modular Entry Point -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,3129 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="broadsheet">
+  <title>ქუჩის არქივი: სუბკულტურები და წინააღმდეგობის მოდა (1976–2023)</title>
+
+  <!-- Fonts: Georgian Serif/Sans + Broadsheet Serifs + Retro Archive Courier Monospace -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,600;0,700;0,800;1,400&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Noto+Sans+Georgian:wght@400;600;700&family=Noto+Serif+Georgian:wght@400;600;700;800&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+
+  <!-- Approved Libraries: Leaflet.js (Vector Basemap), TopoJSON Client, D3.js, Lucide Icons -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Broadsheet + Retro Archive Palette */
+      --background: #f7f3eb;
+      --surface-container-low: #efe8da;
+      --surface-container: #e6ddcc;
+      --surface-container-high: #ddd2be;
+
+      --on-surface: #1a1817;
+      --on-surface-variant: #4d4845;
+
+      --outline: #33302e;
+      --outline-variant: #cdc3b2;
+
+      --primary: #990f3d;
+      --on-primary: #ffffff;
+      --primary-container: #f4dce2;
+      --on-primary-container: #6b0a2a;
+      --secondary: #0d7680;
+      --tertiary: #0f5499;
+      --error: #b3261e;
+      --on-error: #ffffff;
+
+      /* Data series + Subculture identities */
+      --data-1: #990f3d;   /* British Punks 80s (claret) */
+      --data-2: #3b2a54;   /* British Goths 80s (deep plum-ink) */
+      --data-3: #0d7680;   /* Berlin Ravers 90s (electric petrol teal) */
+      --data-4: #9a6312;   /* Slavic Gopnik / Dizelas 90s (gold-ochre) */
+      --data-5: #0f5499;   /* Japan 90s Harajuku (oxford cobalt) */
+      --data-context: #bfb5a4;
+
+      /* Map vector palette */
+      --map-ocean: #dce5e8;
+      --map-land: #efe8da;
+      --map-border: #a89d8b;
+
+      /* Dark archival film plate surface */
+      --plate-bg: #1a1817;
+      --plate-surface: #252220;
+      --plate-ink: #f4efe6;
+      --plate-muted: #b8b0a4;
+      --plate-accent: #e5a93b;
+
+      /* 2. Typography: Georgian + Serif + Tumblr/Archive Courier Monospace */
+      --font-headline: 'Noto Serif Georgian', 'Bitter', serif;
+      --font-body: 'Noto Serif Georgian', 'Source Serif 4', serif;
+      --font-label: 'Courier Prime', 'Noto Sans Georgian', monospace;
+
+      /* Shape (Broadsheet square edges) */
+      --rounded: 0px;
+      --rounded-lg: 0px;
+      --rounded-full: 0px;
+
+      /* Rules & Shadows */
+      --rule-masthead: 3px double var(--on-surface);
+      --rule-ink: 1px solid var(--on-surface);
+      --rule-section: 2px solid var(--outline);
+      --rule-column: 1px solid var(--outline-variant);
+
+      /* 3. Shared tokens */
+      --positive: #1f6f50;
+      --warning: #9a6312;
+      --focus: var(--primary);
+
+      /* Type Scale (Narrative) */
+      --display-size: clamp(2.15rem, 1.35rem + 3vw, 3.65rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.2rem);
+      --subhead-size: clamp(1.125rem, 1rem + 0.45vw, 1.35rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing Scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base Reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1220px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      margin: 0;
+      color: var(--on-surface);
+    }
+    h1 {
+      font-weight: 800;
+      font-size: var(--display-size);
+      line-height: 1.14;
+      letter-spacing: -0.015em;
+    }
+    h2 {
+      font-weight: 700;
+      font-size: var(--headline-size);
+      line-height: 1.2;
+    }
+    h3 {
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      line-height: 1.28;
+    }
+    p {
+      margin: 0 0 var(--space-md);
+      max-width: 68ch;
+    }
+
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      letter-spacing: 0.01em;
+    }
+    .mono-code {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Masthead */
+    .masthead-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: var(--rule-masthead);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+    .masthead-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: center;
+    }
+    .nav-anchor {
+      background: transparent;
+      border: 0;
+      padding: var(--space-xs) 0;
+      cursor: pointer;
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-color: var(--outline-variant);
+      transition: color var(--dur-micro) var(--ease-out), text-decoration-color var(--dur-micro) var(--ease-out);
+    }
+    .nav-anchor:hover {
+      color: var(--primary);
+      text-decoration-color: var(--primary);
+    }
+
+    .masthead {
+      border-bottom: var(--rule-ink);
+      padding-bottom: var(--space-lg);
+    }
+    .masthead-kicker {
+      color: var(--primary);
+      margin-bottom: var(--space-sm);
+      display: block;
+    }
+    .masthead-lede {
+      font-size: var(--subhead-size);
+      color: var(--on-surface-variant);
+      margin-top: var(--space-md);
+      margin-bottom: var(--space-lg);
+      max-width: 64ch;
+      line-height: 1.55;
+    }
+
+    /* Key figures row (Broadsheet hairline columns) */
+    .columns-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      border-top: var(--rule-ink);
+      padding-top: var(--space-md);
+      gap: 0;
+    }
+    .col-stat {
+      border-left: var(--rule-column);
+      padding: var(--space-xs) var(--space-md);
+    }
+    .col-stat:first-child {
+      border-left: 0;
+      padding-left: 0;
+    }
+    .col-stat .stat-val {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.85rem);
+      font-variant-numeric: lining-nums tabular-nums;
+      line-height: 1.1;
+      margin: var(--space-xs) 0;
+    }
+    .col-stat .stat-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--secondary);
+      font-weight: 700;
+    }
+
+    /* Subculture Filter & Event Telemetry Bar */
+    .control-strip {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: center;
+      background: var(--surface-container-low);
+      border-top: var(--rule-section);
+      border-bottom: var(--rule-ink);
+      padding: var(--space-md);
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover {
+      background: var(--surface-container);
+    }
+    .btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      background: var(--on-primary-container);
+    }
+    .btn-secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .sync-telemetry {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      max-width: 440px;
+    }
+    .sync-badge {
+      background: var(--secondary);
+      color: var(--on-primary);
+      padding: 2px 6px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .sync-msg {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Section Headings */
+    .section-block {
+      border-top: var(--rule-section);
+      padding-top: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      border-bottom: var(--rule-column);
+      padding-bottom: var(--space-md);
+    }
+    .section-kicker {
+      color: var(--primary);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+    .section-desc {
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+      margin-bottom: 0;
+      max-width: 62ch;
+    }
+
+    /* Component 1: Documentary Gallery / Slideshow */
+    .gallery-shell {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .gallery-stage {
+      position: relative;
+      border: var(--rule-ink);
+      background: var(--background);
+      overflow: hidden;
+    }
+    .gallery-track {
+      display: flex;
+      transition: transform var(--dur-long) var(--ease-out);
+      will-change: transform;
+    }
+    .gallery-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      min-height: 430px;
+    }
+    .slide-plate {
+      background: var(--plate-bg);
+      color: var(--plate-ink);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      border-right: var(--rule-ink);
+      position: relative;
+    }
+    .plate-sprockets {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed var(--plate-muted);
+      padding-bottom: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--plate-accent);
+    }
+    .plate-type-badge {
+      border: 1px solid var(--plate-accent);
+      padding: 2px 8px;
+      color: var(--plate-accent);
+      font-weight: 700;
+    }
+    .plate-frame {
+      border: 1px solid var(--plate-muted);
+      background: var(--plate-surface);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .plate-quote {
+      font-family: var(--font-label);
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--plate-ink);
+      border-left: 3px solid var(--plate-accent);
+      padding-left: var(--space-md);
+      margin: 0;
+    }
+    .plate-quote-ka {
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      color: var(--plate-muted);
+      margin: 0;
+    }
+    .plate-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      border-top: 1px dashed var(--plate-muted);
+      padding-top: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--plate-muted);
+    }
+    .plate-meta-grid strong {
+      color: var(--plate-ink);
+      display: block;
+    }
+    .reel-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      background: var(--plate-bg);
+      border-top: 1px solid var(--plate-muted);
+      padding-top: var(--space-sm);
+    }
+    .reel-play-btn {
+      background: var(--plate-accent);
+      color: var(--plate-bg);
+      border: 0;
+      padding: 6px 12px;
+      min-height: 36px;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      cursor: pointer;
+    }
+    .reel-scrubber {
+      flex: 1 1 140px;
+      height: 6px;
+      background: var(--plate-surface);
+      border: 1px solid var(--plate-muted);
+      position: relative;
+    }
+    .reel-progress {
+      height: 100%;
+      background: var(--plate-accent);
+      width: 28%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    .slide-dossier {
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--background);
+    }
+    .slide-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: center;
+    }
+    .bare-tag {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .slide-specs {
+      border-top: var(--rule-column);
+      border-bottom: var(--rule-column);
+      padding: var(--space-sm) 0;
+      display: grid;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+    .slide-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .gallery-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .gallery-thumbs {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: var(--space-sm);
+    }
+    .thumb-btn {
+      text-align: left;
+      padding: var(--space-sm);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      cursor: pointer;
+      display: grid;
+      gap: 2px;
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .thumb-btn:hover {
+      background: var(--surface-container);
+    }
+    .thumb-btn.is-active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      box-shadow: inset 3px 0 0 var(--primary);
+    }
+    .thumb-title {
+      font-weight: 700;
+      font-size: 0.85rem;
+      line-height: 1.25;
+    }
+
+    
+    .plate-photo-wrap {
+      border: 1px solid var(--plate-muted);
+      background: #11100f;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 230px;
+      max-height: 300px;
+    }
+    .plate-photo-wrap img {
+      width: 100%;
+      height: 100%;
+      max-height: 300px;
+      object-fit: cover;
+      display: block;
+      transition: transform var(--dur-long) var(--ease-out);
+    }
+    .plate-photo-wrap:hover img {
+      transform: scale(1.02);
+    }
+    .plate-photo-caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(26, 24, 23, 0.88);
+      color: var(--plate-accent);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      padding: 4px 8px;
+      border-top: 1px dashed var(--plate-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .thumb-photo {
+      width: 100%;
+      height: 68px;
+      object-fit: cover;
+      border: 1px solid var(--outline-variant);
+      margin-bottom: 4px;
+      display: block;
+      background: #1a1817;
+    }
+    .contact-sheet-strip {
+      border: var(--rule-ink);
+      background: var(--plate-bg);
+      color: var(--plate-ink);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .contact-sheet-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: 1px dashed var(--plate-muted);
+      padding-bottom: var(--space-xs);
+    }
+    .contact-sheet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: var(--space-sm);
+    }
+    .contact-frame {
+      background: var(--plate-surface);
+      border: 1px solid var(--plate-muted);
+      padding: 6px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--plate-ink);
+      display: grid;
+      gap: 4px;
+      transition: border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .contact-frame:hover {
+      border-color: var(--plate-accent);
+      transform: translateY(-1px);
+    }
+    .contact-frame img {
+      width: 100%;
+      height: 92px;
+      object-fit: cover;
+      display: block;
+    }
+    .contact-frame span {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      color: var(--plate-muted);
+      line-height: 1.25;
+    }
+
+    /* Component 2: Chronological Timeline */
+    .timeline-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .timeline-track-panel {
+      border: var(--rule-ink);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .timeline-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: var(--rule-column);
+      padding-bottom: var(--space-sm);
+    }
+    .timeline-nodes {
+      display: grid;
+      gap: var(--space-xs);
+      max-height: 520px;
+      overflow-y: auto;
+      padding-right: var(--space-xs);
+    }
+    .tl-node {
+      display: grid;
+      grid-template-columns: 74px 18px minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: center;
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface);
+      cursor: pointer;
+      text-align: left;
+      min-height: 48px;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .tl-node:hover {
+      background: var(--surface-container);
+    }
+    .tl-node.is-selected {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      box-shadow: inset 4px 0 0 var(--primary);
+    }
+    .tl-node.is-highlighted {
+      background: var(--surface-container-high);
+      border-color: var(--tertiary);
+      box-shadow: inset 4px 0 0 var(--tertiary);
+    }
+    .tl-year {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .tl-marker-dot {
+      width: 12px;
+      height: 12px;
+      display: inline-block;
+      border: 2px solid var(--on-surface);
+    }
+    .tl-marker-dot.shape-square { border-radius: 0; }
+    .tl-marker-dot.shape-diamond { transform: rotate(45deg); }
+    .tl-marker-dot.shape-circle { border-radius: 999px; }
+    .tl-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      line-height: 1.3;
+    }
+    .tl-city {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .timeline-detail-card {
+      border: var(--rule-ink);
+      background: var(--background);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .detail-quote-box {
+      border-top: var(--rule-ink);
+      border-bottom: var(--rule-ink);
+      padding: var(--space-md) 0;
+      font-style: italic;
+      color: var(--on-surface);
+    }
+
+    /* Component 3: Interactive Vector Map (Leaflet.js + Natural Earth 50m) */
+    .map-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.9fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .map-frame {
+      border: var(--rule-ink);
+      background: var(--map-ocean);
+      display: grid;
+    }
+    #subculture-map {
+      width: 100%;
+      height: 480px;
+      min-height: 480px;
+      background: var(--map-ocean);
+    }
+    .leaflet-container {
+      background: var(--map-ocean);
+      font-family: var(--font-body);
+    }
+    .leaflet-popup-content-wrapper {
+      border-radius: 0;
+      border: 1px solid var(--outline);
+      box-shadow: none;
+      background: var(--background);
+      color: var(--on-surface);
+    }
+    .leaflet-popup-tip {
+      background: var(--background);
+      border: 1px solid var(--outline);
+    }
+    .map-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      padding: var(--space-sm);
+      background: var(--surface-container-low);
+      border-top: var(--rule-ink);
+    }
+    .map-sidebar {
+      border: var(--rule-ink);
+      background: var(--background);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      max-height: 540px;
+      overflow-y: auto;
+    }
+    .map-loc-item {
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      padding: var(--space-sm);
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      gap: 2px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .map-loc-item:hover {
+      background: var(--surface-container);
+    }
+    .map-loc-item.is-active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      box-shadow: inset 3px 0 0 var(--primary);
+    }
+
+    /* Component 4: D3.js Data Visualization */
+    .viz-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.9fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .viz-canvas-panel {
+      border: var(--rule-ink);
+      background: var(--background);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .viz-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: end;
+      gap: var(--space-md);
+      border-bottom: var(--rule-column);
+      padding-bottom: var(--space-md);
+    }
+    .input-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .input-group label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+    .arch-select {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-xl) var(--space-xs) var(--space-sm);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #d3-chart {
+      width: 100%;
+      min-height: 420px;
+      position: relative;
+    }
+    .d3-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--on-surface);
+      color: var(--background);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      max-width: 260px;
+      z-index: 20;
+      opacity: 0;
+      transition: opacity var(--dur-micro) var(--ease-out);
+    }
+    .viz-inspector {
+      border: var(--rule-ink);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .viz-legend-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      display: inline-block;
+      border: 1px solid var(--on-surface);
+    }
+
+    /* Comparative Evidence Table */
+    .table-wrap {
+      overflow-x: auto;
+      border-top: var(--rule-ink);
+      border-bottom: var(--rule-ink);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+    }
+    th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule-ink);
+      color: var(--on-surface-variant);
+    }
+    td {
+      padding: var(--space-sm) var(--space-md);
+      border-top: var(--rule-column);
+      vertical-align: top;
+    }
+    td.num, th.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    /* README Documentation Section */
+    .readme-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .readme-card {
+      border-top: var(--rule-ink);
+      padding-top: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .code-block {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      margin: 0;
+    }
+    .source-list {
+      margin: 0;
+      padding-left: var(--space-lg);
+      display: grid;
+      gap: var(--space-xs);
+      font-size: 0.9375rem;
+    }
+    details.arch-details {
+      border: 1px solid var(--outline);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+    }
+    details.arch-details summary {
+      cursor: pointer;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    details.arch-details[open] summary {
+      margin-bottom: var(--space-md);
+      border-bottom: var(--rule-column);
+      padding-bottom: var(--space-sm);
+    }
+
+    /* Footer */
+    .archive-footer {
+      border-top: var(--rule-masthead);
+      padding: var(--space-lg) 0 var(--space-2xl);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .columns-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-md);
+      }
+      .col-stat {
+        border-left: 0;
+        border-top: var(--rule-column);
+        padding: var(--space-sm) 0 0;
+      }
+      .gallery-slide,
+      .timeline-layout,
+      .map-layout,
+      .viz-shell {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .slide-plate {
+        border-right: 0;
+        border-bottom: var(--rule-ink);
+      }
+      .control-strip {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .columns-row {
+        grid-template-columns: 1fr;
+      }
+      #subculture-map {
+        height: 360px;
+        min-height: 360px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- MASTHEAD -->
+    <header class="masthead">
+      <div class="masthead-bar">
+        <span class="mono-code">ARCHIVE EDITION · NO. 1976–2023 · LONDON · BERLIN · BELGRADE · MOSCOW · TOKYO</span>
+        <nav class="masthead-nav" aria-label="სექციების ნავიგაცია">
+          <button type="button" class="nav-anchor" onclick="scrollToSection('sec-gallery')">01 გალერეა</button>
+          <button type="button" class="nav-anchor" onclick="scrollToSection('sec-timeline')">02 თაიმლაინი</button>
+          <button type="button" class="nav-anchor" onclick="scrollToSection('sec-map')">03 რუკა</button>
+          <button type="button" class="nav-anchor" onclick="scrollToSection('sec-viz')">04 ანალიტიკა D3</button>
+          <button type="button" class="nav-anchor" onclick="scrollToSection('sec-readme')">05 დოკუმენტაცია</button>
+        </nav>
+      </div>
+
+      <span class="mono-label masthead-kicker">მულტიმედიური დოკუმენტური არქივი · სუბკულტურების სტილის ანატომია</span>
+      <h1>ნანგრევებიდან სტილამდე: როგორ აქცია ახალგაზრდულმა წინააღმდეგობამ ტანსაცმელი იარაღად</h1>
+      <p class="masthead-lede">
+        ლონდონის ავარიული სქუოთებიდან და სოჰოს ბნელი სარდაფებიდან — ბერლინის გაერთიანებულ გვირაბებამდე, ომით დანგრეული ბელგრადის ქუჩებამდე და ტოკიოს საკვირაო საფეხმავლო სამოთხემდე: ხუთი სუბკულტურის დოკუმენტური ქრონიკა, სადაც ეკონომიკური დეფიციტი, სოციალური წნეხი და ურბანული სიცარიელე რადიკალურ მოდად გარდაიქმნა.
+      </p>
+
+      <!-- Key figures row from primary sources -->
+      <div class="columns-row" aria-label="საარქივო საკვანძო მაჩვენებლები">
+        <div class="col-stat">
+          <span class="mono-label">1983 · ისლინგტონი</span>
+          <div class="stat-val">12–13 £</div>
+          <div class="stat-delta">სქუოტერი პანკის დღიური შემოსავალი ტურისტების ფოტოებით</div>
+        </div>
+        <div class="col-stat">
+          <span class="mono-label">1982 · სოჰო (Batcave)</span>
+          <div class="stat-val">5 £ / კვ.</div>
+          <div class="stat-delta">ლონდონის ოთახის ქირა, რამაც DIY გოთ-სცენა შესაძლებელი გახადა</div>
+        </div>
+        <div class="col-stat">
+          <span class="mono-label">1991–95 · ბერლინი</span>
+          <div class="stat-val">20,000+</div>
+          <div class="stat-delta">ტილმან ბრემბსის 35მმ კადრი Tresor-სა და E-Werk-ში</div>
+        </div>
+        <div class="col-stat">
+          <span class="mono-label">1992 · ბელგრადი</span>
+          <div class="stat-val">250 DM vs 5 DM</div>
+          <div class="stat-delta">სპორტული ზედას ფასი სახელმწიფო ხელფასთან შედარებით</div>
+        </div>
+        <div class="col-stat">
+          <span class="mono-label">1994 · ტოკიო</span>
+          <div class="stat-val">&gt;70%</div>
+          <div class="stat-delta">სკოლის მოსწავლე გოგონების არჩევანი Loose Socks სტილზე</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- GLOBAL SYNC & SUBCULTURE FILTER STRIP -->
+    <section class="control-strip" aria-label="გლობალური ფილტრი და სინქრონიზაცია">
+      <div class="filter-pills" id="subculture-filters">
+        <button type="button" class="btn is-active" data-subculture="all" onclick="filterBySubculture('all')">ყველა (5 სუბკულტურა)</button>
+        <button type="button" class="btn" data-subculture="punk" onclick="filterBySubculture('punk')">British Punks 80s</button>
+        <button type="button" class="btn" data-subculture="goth" onclick="filterBySubculture('goth')">British Goths 80s</button>
+        <button type="button" class="btn" data-subculture="rave" onclick="filterBySubculture('rave')">Berlin Ravers 90s</button>
+        <button type="button" class="btn" data-subculture="dizelas" onclick="filterBySubculture('dizelas')">Slavic Gopnik / Dizelaš</button>
+        <button type="button" class="btn" data-subculture="harajuku" onclick="filterBySubculture('harajuku')">Japan 90s Harajuku</button>
+      </div>
+      <div class="sync-telemetry" role="status" aria-live="polite">
+        <span class="sync-badge">EVENT BUS</span>
+        <span class="sync-msg" id="sync-status-msg">მზად არის · აირჩიეთ მოვლენა, მარკერი ან წერტილი</span>
+      </div>
+    </section>
+
+    <!-- COMPONENT 1: DOCUMENTARY GALLERY / SLIDESHOW -->
+    <section class="section-block" id="sec-gallery" aria-labelledby="heading-gallery">
+      <div class="section-header">
+        <div>
+          <span class="mono-code section-kicker">01 · DOCUMENTARY CONTACT SHEET &amp; BROADCAST REELS</span>
+          <h2 id="heading-gallery">დოკუმენტური გალერეა: 35მმ ფირები და სატელევიზიო არქივები</h2>
+          <p class="section-desc">
+            თითოეული ფირფიტა ეფუძნება ორიგინალ საარქივო ტრანსკრიპტებს, 35მმ ფოტოარქივების აღწერებსა და დოკუმენტურ რეპორტაჟებს. ვიდეო-ფირებზე ჩაშენებულია ტრანსკრიპტის ინტერაქტიული დამკვრელი.
+          </p>
+        </div>
+        <div class="gallery-toolbar">
+          <span class="mono-label" id="gallery-counter">01 / 12</span>
+          <button type="button" class="btn btn-secondary" id="btn-prev-slide" onclick="stepGallery(-1)" aria-label="წინა ფირფიტა">
+            <i data-lucide="arrow-left" width="16" height="16"></i> წინა
+          </button>
+          <button type="button" class="btn btn-secondary" id="btn-next-slide" onclick="stepGallery(1)" aria-label="შემდეგი ფირფიტა">
+            შემდეგი <i data-lucide="arrow-right" width="16" height="16"></i>
+          </button>
+          <button type="button" class="btn" id="btn-autoplay" onclick="toggleAutoplay()" aria-pressed="false">
+            <i data-lucide="play" width="16" height="16"></i> ავტო-სლაიდშოუ
+          </button>
+        </div>
+      </div>
+
+      <div class="gallery-shell">
+        <div class="contact-sheet-strip" aria-label="ფოტოარქივის კონტაქტ-ფირფიტა (9 ორიგინალი ფოტო)">
+          <div class="contact-sheet-header">
+            <span class="mono-code" style="color:var(--plate-accent);">35MM CONTACT SHEET · საარქივო ფოტოგალერეა (9 კადრი)</span>
+            <span class="mono-label" style="color:var(--plate-muted);">დააჭირეთ ფოტოს შესაბამის სლაიდზე გადასასვლელად</span>
+          </div>
+          <div class="contact-sheet-grid" id="contact-sheet-grid">
+            <!-- 9 archival photos injected by GalleryModule -->
+          </div>
+        </div>
+
+        <div class="gallery-stage" id="gallery-stage">
+          <div class="gallery-track" id="gallery-track">
+            <!-- Slides injected by GalleryModule -->
+          </div>
+        </div>
+        <div class="gallery-thumbs" id="gallery-thumbs" aria-label="არქივის სლაიდების ნავიგაცია">
+          <!-- Thumbnails injected by GalleryModule -->
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPONENT 2: INTERACTIVE CHRONOLOGICAL TIMELINE -->
+    <section class="section-block" id="sec-timeline" aria-labelledby="heading-timeline">
+      <div class="section-header">
+        <div>
+          <span class="mono-code section-kicker">02 · CHRONOLOGICAL TIMELINE (1976–2023) · SYNC SCENARIO 1</span>
+          <h2 id="heading-timeline">ინტერაქტიული ქრონოლოგია: პოსტ-პანკიდან ციფრულ აღორძინებამდე</h2>
+          <p class="section-desc">
+            12 ქრონოლოგიური მოვლენა განსხვავებული ფორმითა და ფერით. მოვლენაზე დაჭერა ავტომატურად აფრენს რუკას შესაბამის კოორდინატზე (Leaflet <code>flyTo</code>) და სინქრონიზებს გალერეას.
+          </p>
+        </div>
+        <button type="button" class="btn btn-secondary" id="btn-clear-tl-highlight" onclick="clearTimelineHighlights()">
+          გამოკვეთის გასუფთავება
+        </button>
+      </div>
+
+      <div class="timeline-layout">
+        <div class="timeline-track-panel">
+          <div class="timeline-legend">
+            <span class="mono-label">ფორმა = სუბკულტურის კოდი · ლურჯი ჩარჩო = D3-დან გამოკვეთილი</span>
+            <span class="mono-label" id="timeline-count-label">12 მოვლენა</span>
+          </div>
+          <div class="timeline-nodes" id="timeline-nodes" role="listbox" aria-label="ქრონოლოგიური მოვლენების სია">
+            <!-- Timeline nodes injected by TimelineModule -->
+          </div>
+        </div>
+
+        <aside class="timeline-detail-card" id="timeline-detail" aria-live="polite">
+          <!-- Selected event detail injected by TimelineModule -->
+        </aside>
+      </div>
+    </section>
+
+    <!-- COMPONENT 3: INTERACTIVE VECTOR MAP (LEAFLET.JS) -->
+    <section class="section-block" id="sec-map" aria-labelledby="heading-map">
+      <div class="section-header">
+        <div>
+          <span class="mono-code section-kicker">03 · GEOLOCATION ARCHIVE (LEAFLET VECTOR MAP) · SYNC SCENARIO 2</span>
+          <h2 id="heading-map">სუბკულტურული გეოგრაფია: 10 ავთენტური ლოკაცია ევრაზიაში</h2>
+          <p class="section-desc">
+            აგებულია Natural Earth-ის ვექტორულ TopoJSON გეომეტრიაზე (<code>countries-50m</code>). რუკის ნებისმიერ მარკერზე დაჭერა ხსნის Popup-ს და გალერეაში ავტომატურად რთავს შესაბამის დოკუმენტურ მასალას.
+          </p>
+        </div>
+      </div>
+
+      <div class="map-layout">
+        <div class="map-frame">
+          <div id="subculture-map" role="region" aria-label="სუბკულტურების ინტერაქტიული რუკა"></div>
+          <div class="map-toolbar">
+            <button type="button" class="btn btn-secondary" onclick="focusMapRegion('world')">სრული ხედი (ევრაზია)</button>
+            <button type="button" class="btn btn-secondary" onclick="focusMapRegion('london')">ლონდონი (51.5°N)</button>
+            <button type="button" class="btn btn-secondary" onclick="focusMapRegion('berlin')">ბერლინი (52.5°N)</button>
+            <button type="button" class="btn btn-secondary" onclick="focusMapRegion('belgrade')">ბელგრადი (44.8°N)</button>
+            <button type="button" class="btn btn-secondary" onclick="focusMapRegion('moscow')">მოსკოვი (55.7°N)</button>
+            <button type="button" class="btn btn-secondary" onclick="focusMapRegion('tokyo')">ტოკიო (35.6°N)</button>
+          </div>
+        </div>
+
+        <div class="map-sidebar" id="map-location-list" aria-label="რუკის ლოკაციების სია">
+          <!-- Location list injected by MapModule -->
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPONENT 4: D3.JS DATA VISUALIZATION + EVIDENCE TABLE -->
+    <section class="section-block" id="sec-viz" aria-labelledby="heading-viz">
+      <div class="section-header">
+        <div>
+          <span class="mono-code section-kicker">04 · QUANTITATIVE &amp; ATTRIBUTE MATRIX (D3.JS) · SYNC SCENARIO 3</span>
+          <h2 id="heading-viz">გავლენა, წინააღმდეგობა და სტატუსის ფასი (20 არქეტიპული ჩანაწერი)</h2>
+          <p class="section-desc">
+            D3.js გრაფიკი აერთიანებს 20 საკვანძო არტეფაქტსა და ფენომენს წლების მიხედვით (1976–2023). წერტილზე დაჭერა თაიმლაინზე გამოკვეთს (highlight) ყველა დაკავშირებულ მოვლენას.
+          </p>
+        </div>
+      </div>
+
+      <div class="viz-shell">
+        <div class="viz-canvas-panel">
+          <div class="viz-controls">
+            <div class="input-group">
+              <label for="viz-metric-select">Y-ღერძის მეტრიკა (ანალიტიკური განზომილება)</label>
+              <select id="viz-metric-select" class="arch-select" onchange="changeVizMetric(this.value)">
+                <option value="impact">კულტურული გავლენის ინდექსი (0–100)</option>
+                <option value="diy">DIY / ანტისისტემური წინააღმდეგობა (0–100)</option>
+                <option value="barrier">ეკონომიკური ბარიერი / სტატუსის ფასი (0–100)</option>
+              </select>
+            </div>
+            <div class="viz-legend-list" id="viz-legend">
+              <!-- Legend populated by VizModule -->
+            </div>
+          </div>
+
+          <div id="d3-chart">
+            <div class="d3-tooltip" id="d3-tooltip"></div>
+          </div>
+          <p class="mono-label" style="margin:0;">
+            შენიშვნა: ინდექსები (0–100) აგებულია დოკუმენტური წყაროების შედარებით ანალიზზე — DIY თვითწარმოების დონე (სქუოთები, ფენზინები, Sock Touch) და ეკონომიკური ფარდობითი ღირებულება (250 DM სპორტული 5 DM ხელფასთან vs მეორადი ტანსაცმელი).
+          </p>
+        </div>
+
+        <aside class="viz-inspector" id="viz-inspector" aria-live="polite">
+          <!-- Selected D3 node details injected by VizModule -->
+        </aside>
+      </div>
+
+      <!-- Grounded Comparative Economics & Wardrobe Table -->
+      <div>
+        <h3 style="margin-bottom: var(--space-sm);">წყაროებზე დაფუძნებული სოციალურ-ეკონომიკური შედარება</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>სუბკულტურა და ქალაქი</th>
+                <th>პერიოდი</th>
+                <th>საკვანძო არტეფაქტი / სტილი</th>
+                <th>ურბანული სივრცე</th>
+                <th class="num">ეკონომიკური კონტექსტი (წყაროდან)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>British Punks</strong><br><span class="mono-label">ლონდონი</span></td>
+                <td class="mono-label">1976–1983</td>
+                <td>მოჰოკი, ინგლისური ქინძისთავები, McLaren/Westwood SEX, ფენზინი <em>Sniffin' Glue</em></td>
+                <td>King's Road; ავარიული სქუოთი ისლინგტონში (20 პანკი, 10 ერთ ოთახში)</td>
+                <td class="num">12–13 £ / დღე ტურისტების ფოტოებით (1983)</td>
+              </tr>
+              <tr>
+                <td><strong>British Goths</strong><br><span class="mono-label">ლონდონი, ლიდსი</span></td>
+                <td class="mono-label">1979–1987</td>
+                <td>Deathhawk, შავი მაქმანი და ატლასი, კუბოს შესასვლელი, ვამპირული თეატრი</td>
+                <td>კლუბი Batcave (სოჰო); House of Shadows; კენსინგტონის ბუტიკი</td>
+                <td class="num">5 £ / კვირა ოთახის ქირა ლონდონში (1980)</td>
+              </tr>
+              <tr>
+                <td><strong>Berlin Ravers</strong><br><span class="mono-label">ბერლინი</span></td>
+                <td class="mono-label">1990–1997</td>
+                <td>კამუფლაჟი (Altern-8), "Brain Machines" სათვალე, ფერადი სხეულის თმა, ტექნო</td>
+                <td>Tresor-ის გვირაბი, E-Werk, Tiergarten (Loveparade)</td>
+                <td class="num">კედლის შემდგომი უფასო მიტოვებული სივრცეები</td>
+              </tr>
+              <tr>
+                <td><strong>Slavic Gopnik / Dizelaš</strong><br><span class="mono-label">ბელგრადი, მოსკოვი</span></td>
+                <td class="mono-label">1990–1998</td>
+                <td>Kappa „Danone“, Diesel ჯინსი, ოქროს ჯაჭვი, შარვალში ჩატანილი ზედა (Knele)</td>
+                <td>რაკოვიცას უბნები, სახლის წვეულებები, შავი ბაზარი</td>
+                <td class="num">250 DM სპორტული vs 5 DM (~3 $) ხელფასი</td>
+              </tr>
+              <tr>
+                <td><strong>Japan Harajuku</strong><br><span class="mono-label">ტოკიო</span></td>
+                <td class="mono-label">1980s–2017</td>
+                <td>Loose Socks, Sock Touch, ცალ მხარზე ჩანთა, Lolita / Gyaru / Visual Kei</td>
+                <td>ჰარაჯუკუს საკვირაო საფეხმავლო ქუჩა; ჟურნალი <em>FRUiTS</em></td>
+                <td class="num">&gt;70% გოგონებში; 2017 წელს Uniqlo-მ ჩაანაცვლა</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPONENT 5: DOCUMENTATION / README -->
+    <section class="section-block" id="sec-readme" aria-labelledby="heading-readme">
+      <div class="section-header">
+        <div>
+          <span class="mono-code section-kicker">05 · ARCHIVAL METHODOLOGY &amp; TECHNICAL README</span>
+          <h2 id="heading-readme">პროექტის დოკუმენტაცია (README)</h2>
+          <p class="section-desc">
+            სისტემური არქიტექტურა, მოდულური JavaScript დიზაინი, CustomEvent სინქრონიზაციის სქემა, გამოყენებული წყაროები და საწყისი პრომპტი.
+          </p>
+        </div>
+      </div>
+
+      <div class="readme-grid">
+        <article class="readme-card">
+          <h3>1. კონცეფცია</h3>
+          <p>
+            ეს ინტერაქტიული ვებ-ისტორია იკვლევს 1976–2023 წლების ხუთ ურბანულ სუბკულტურას — ბრიტანულ პანკსა და გოთიკას, ბერლინის 90-იანების რეივს, პოსტ-იუგოსლავიურ/პოსტ-საბჭოთა Dizelaš/Gopnik სტილს და ტოკიოს ჰარაჯუკუს. არქივის ცენტრალური თეზისია, რომ ქუჩის მოდა არ იბადება მხოლოდ ესთეტიკური კაპრიზით: იგი არის პასუხი ეკონომიკურ კრიზისზე (ისლინგტონის სქუოთები და ბელგრადის ემბარგო), ისტორიულ რღვევაზე (ბერლინის კედლის დაცემა) ან მკაცრ სოციალურ რეგულაციებზე (იაპონიის სასკოლო ფორმების წესები).
+          </p>
+          <p>
+            ვიზუალური სისტემა ეფუძნება <strong>Broadsheet &amp; Tumblr Retro Archive</strong> ესთეტიკას: თბილი საარქივო ქაღალდის ფონი (<code>#f7f3eb</code>), <code>Courier Prime</code> მონოსივრცული ინდექსები, <code>Noto Serif Georgian</code> და <code>Bitter</code> სათაურები, 35მმ კინოფირის მუქი კონტაქტ-ფირფიტები და მკაცრი უჯრედული სტრუქტურა.
+          </p>
+        </article>
+
+        <article class="readme-card">
+          <h3>2. ტექნოლოგიები და ბიბლიოთეკები</h3>
+          <ul class="source-list">
+            <li><strong>HTML5 / CSS3:</strong> CSS Custom Properties (<code>:root</code> ტოკენები), CSS Grid, Flexbox, <code>prefers-reduced-motion</code> მხარდაჭერა, ადაპტაცია მობილურ ეკრანებზე.</li>
+            <li><strong>Vanilla JavaScript (ES6 მოდულური სტრუქტურა):</strong> React/Vue/Angular-ის გარეშე. კოდი დაყოფილია დამოუკიდებელ მოდულებად: <code>ArchiveData</code>, <code>EventBus</code>, <code>GalleryModule</code>, <code>TimelineModule</code>, <code>MapModule</code> და <code>VizModule</code>.</li>
+            <li><strong>Leaflet.js (v1.9.4) + TopoJSON Client (v3.1.0):</strong> ინტერაქტიული რუკა Natural Earth-ის საჯარო დომენის ვექტორული <code>countries-50m.json</code> გეომეტრიით (რასტერული ფილების გარეშე).</li>
+            <li><strong>D3.js (v7.9.0):</strong> დინამიკური სკატერ-მატრიცა 20 ჩანაწერით, ღერძების მასშტაბირებით და ინტერაქტიული ინსპექტორით.</li>
+            <li><strong>გალერეა და თაიმლაინი:</strong> აგებულია სუფთა Vanilla JS კომპონენტებად (Splide/vis-timeline ინტერფეისის მექანიკით) თვითკმარი, უსაფრთხო CSP მუშაობისთვის.</li>
+          </ul>
+        </article>
+
+        <article class="readme-card">
+          <h3>3. კომპონენტების სინქრონიზაციის ლოგიკა</h3>
+          <p>კომუნიკაცია ხორციელდება <code>EventTarget</code>-ზე დაფუძნებული <code>CustomEvent</code> არხით (<code>EventBus</code>):</p>
+          <ul class="source-list">
+            <li><strong>სცენარი 1 (Timeline → Map &amp; Gallery):</strong> თაიმლაინზე მოვლენის არჩევისას იგზავნება <code>archive:timeline-select</code>; რუკა ასრულებს <code>map.flyTo([lat, lng], zoom)</code> ანიმაციას, ხსნის მარკერის Popup-ს და გალერეა გადადის დაკავშირებულ სლაიდზე.</li>
+            <li><strong>სცენარი 2 (Map → Gallery &amp; Timeline):</strong> რუკის მარკერზე დაჭერისას იგზავნება <code>archive:map-select</code>; გალერეა იხსნება შესაბამის ფოტო/ვიდეო ფირფიტაზე და თაიმლაინი აჩვენებს დაკავშირებულ ისტორიულ პუნქტს.</li>
+            <li><strong>სცენარი 3 (D3.js → Timeline):</strong> D3 გრაფიკში წერტილის არჩევისას იგზავნება <code>archive:viz-select</code>; თაიმლაინზე გამოიყოფა (<code>.is-highlighted</code>) ყველა შესაბამისი ეპოქალური მოვლენა და იხსნება ანალიტიკური ბარათი.</li>
+          </ul>
+        </article>
+
+        <article class="readme-card">
+          <h3>4. მონაცემთა სტრუქტურა (JSON Schema)</h3>
+          <pre class="code-block">{
+  "subcultures": { "id": "punk|goth|rave|dizelas|harajuku", "colorToken": "--data-1" },
+  "gallery": [{
+    "id": "gal-01", "subculture": "punk", "mediaType": "VHS_REEL | FILM_35MM",
+    "year": 1983, "locationId": "loc-islington", "timelineId": "tl-04",
+    "quoteOriginal": "...", "quoteKa": "...", "transcriptLines": [...]
+  }],
+  "timeline": [{
+    "id": "tl-04", "year": 1983, "shape": "square|diamond|circle",
+    "locationId": "loc-islington", "galleryId": "gal-02"
+  }],
+  "locations": [{ "id": "loc-islington", "lat": 51.5362, "lng": -0.1033, "zoom": 6 }],
+  "vizRecords": [{ "id": "vz-01", "year": 1983, "impact": 88, "diy": 96, "barrier": 18, "eventIds": ["tl-04"] }]
+}</pre>
+        </article>
+      </div>
+
+      <details class="arch-details">
+        <summary>5. გარე წყაროების ბიბლიოგრაფია და 6. საწყისი პრომპტი (გასაშლელად დააჭირეთ)</summary>
+        <div class="readme-grid">
+          <div class="readme-card" style="border-top: 0; padding-top: 0;">
+            <h4>გამოყენებული დოკუმენტური წყაროები</h4>
+            <ol class="source-list">
+              <li>YouTube (არხი: Kaaos82) — „1983 Islington Squatter Punk Documentary“ (ტრანსკრიპტი).</li>
+              <li>YouTube (არხი: BBC Archive) — „1987: Meet the GOTHS | London Plus | Classic BBC Music Report“.</li>
+              <li>VICE / Noisey — „A Photographer's Eye View of Life in Berlin During the 90s Rave Era“ (ტილმან ბრემბსის არქივი, 2016).</li>
+              <li>New East Digital Archive — „Dizelaš: the 'Serbian gopnik' style that defined the 90s is making a comeback“ (ალექს ერორი, 2017).</li>
+              <li>The Guardian — „Goth's undead! The dark return of Britain's spookiest subculture“ (სილვია პატერსონი, 2023).</li>
+              <li>PERSPEX — „Harajuku Fashion is Dead“ (ჰანა შმიდტ-რისი, 2021; შოიჩი აოკის FRUiTS ციტატები).</li>
+              <li>YouTube (არხი: DJ commander_loop) — „Love Parade Berlin 1997 | Retro | Classic | Techno | Rave“.</li>
+              <li>Museum of Youth Culture — „Punk and Anarchy in the UK“ (მეთიუ უორლი).</li>
+              <li>YouTube (არხი: Kara P Sounds) — „ルーズソックス 1994“ (Loose Socks &amp; Sock Touch დოკუმენტური ტრანსკრიპტი).</li>
+            </ol>
+          </div>
+          <div class="readme-card" style="border-top: 0; padding-top: 0;">
+            <h4>საწყისი პრომპტი (Original Prompt)</h4>
+            <pre class="code-block">შექმენი ერთიანი ინტერაქტიული მულტიმედიური ვებ-ისტორია HTML5, CSS3 და Vanilla JavaScript-ის გამოყენებით (React, Vue, Angular-ის გარეშე; მოდულური JS ფაილები, ცალკე JSON/JS მონაცემები, Events-ზე დაფუძნებული კომუნიკაცია, Console-ში შეცდომების გარეშე).
+
+თემა: სუბკულტურები და მათი მოდა/სტილი — Japan 90s Harajuku, British Punks 80s, British Goths 80s, Slavic Gopnik 90s (Dizelaš), Berlin Ravers 90s.
+
+ვიზუალური/UX სტილი: გამოიყენე დოკუმენტური ფოტოები და ვიდეოები წყაროებიდან/ლინკებიდან, არ დააგენირირო ფოტოები. საიტის სტილისთვის გამოიყენე archive სტილი და tumblr ფონტები (Courier/monospace/serif retro archive aesthetic).
+
+სავალდებულო კომპონენტები:
+1. გალერეა/სლაიდშოუ (Splide ან Swiper.js)
+2. ინტერაქტიული თაიმლაინი (TimelineJS ან vis-timeline)
+3. ინტერაქტიული რუკა (Leaflet.js, მინ. 8 რეალური კოორდინატი)
+4. მონაცემთა ვიზუალიზაცია (D3.js, მინ. 15 ჩანაწერი)
+
+სინქრონიზაცია (3 სცენარი Events-ით):
+1. თაიმლაინი -> რუკა (Leaflet flyTo)
+2. რუკის მარკერი -> გალერეა (ფოტო/ვიდეო მასალა)
+3. D3.js არჩევა -> თაიმლაინზე მოვლენების გამოყოფა (highlight)
+
+დაურთე დოკუმენტაცია (README).</pre>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <footer class="archive-footer">
+      <span>SUBCULTURE ARCHIVE · 1976–2023 · საზოგადოებრივი დომენის საზღვრები: Natural Earth (50m)</span>
+      <span>VANILLA JS EVENT BUS · D3.JS V7 · LEAFLET VECTOR CARTOGRAPHY</span>
+    </footer>
+
+  </div>
+
+  <script>
+    /* =========================================================================
+       MODULE 1: DATA STORE (Structured JSON/JS Archive Dataset)
+       ========================================================================= */
+    const ArchiveData = (function() {
+      function readCssVar(name, fallback) {
+        const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+        return val || fallback;
+      }
+
+      const subcultures = {
+        punk: {
+          id: `punk`,
+          label: `British Punks 80s`,
+          labelKa: `ბრიტანული პანკი (76–83)`,
+          colorVar: `--data-1`,
+          shape: `square`,
+          get color() { return readCssVar(this.colorVar, `#990f3d`); }
+        },
+        goth: {
+          id: `goth`,
+          label: `British Goths 80s`,
+          labelKa: `ბრიტანული გოთიკა (79–87)`,
+          colorVar: `--data-2`,
+          shape: `diamond`,
+          get color() { return readCssVar(this.colorVar, `#3b2a54`); }
+        },
+        rave: {
+          id: `rave`,
+          label: `Berlin Ravers 90s`,
+          labelKa: `ბერლინის რეივი (90–97)`,
+          colorVar: `--data-3`,
+          shape: `circle`,
+          get color() { return readCssVar(this.colorVar, `#0d7680`); }
+        },
+        dizelas: {
+          id: `dizelas`,
+          label: `Slavic Gopnik / Dizelaš`,
+          labelKa: `დიზელაში და გოპნიკი (90-იანები)`,
+          colorVar: `--data-4`,
+          shape: `square`,
+          get color() { return readCssVar(this.colorVar, `#9a6312`); }
+        },
+        harajuku: {
+          id: `harajuku`,
+          label: `Japan 90s Harajuku`,
+          labelKa: `ჰარაჯუკუ (ტოკიო, 90-იანები)`,
+          colorVar: `--data-5`,
+          shape: `circle`,
+          get color() { return readCssVar(this.colorVar, `#0f5499`); }
+        }
+      };
+
+            const archivalContactPhotos = [
+        {
+          id: `ph-01`,
+          file: `images/1994_house_part_DIZEL_MANIA_FB.jpg`,
+          code: `35MM · DIZEL-1994`,
+          subculture: `dizelas`,
+          galleryId: `gal-09`,
+          title: `1994 House Party — Dizel Mania (ბელგრადი)`,
+          caption: `საოჯახო არქივი · 1994 წლის სახლის წვეულება, Levi's, ზოლიანი პიჯაკი და ოქროს აქსესუარები`
+        },
+        {
+          id: `ph-02`,
+          file: `images/2064.jpg`,
+          code: `35MM · BATCAVE-82`,
+          subculture: `goth`,
+          galleryId: `gal-03`,
+          title: `Specimen & Batcave კლუბის სცენა (სოჰო, 1982)`,
+          caption: `ჯონი სლატი და Batcave-ის რეზიდენტები · თეთრი გრიმი, ბადე და Deathhawk`
+        },
+        {
+          id: `ph-03`,
+          file: `images/3142.jpg`,
+          code: `35MM · GOTH-80S`,
+          subculture: `goth`,
+          galleryId: `gal-05`,
+          title: `ბრიტანული პოსტ-პანკი და ადრეული გოთ-სცენა`,
+          caption: `80-იანების ლონდონის საკლუბო ლაივი · მარგალიტები, აჩეჩილი თმა და ბას-გიტარა`
+        },
+        {
+          id: `ph-04`,
+          file: `images/1481641094688-tit1.jpg`,
+          code: `35MM · TRESOR-91`,
+          subculture: `rave`,
+          galleryId: `gal-06`,
+          title: `კლუბ Tresor-ის ნეონის აბრა (ბერლინი, 1991)`,
+          caption: `ტილმან ბრემბსის 35მმ ფირი · Leipziger Straße-ის მიწისქვეშა საცავის ფასადი`
+        },
+        {
+          id: `ph-05`,
+          file: `images/1481641127135-geordiesareshit2.jpg`,
+          code: `35MM · BERLIN-AFTER`,
+          subculture: `rave`,
+          galleryId: `gal-07`,
+          title: `დილის აფთერფართი მიტოვებულ ინდუსტრიულ ეზოში`,
+          caption: `ტილმან ბრემბსის არქივი · ბერლინის კედლის დაცემის შემდგომი თავისუფალი სივრცეები`
+        },
+        {
+          id: `ph-06`,
+          file: `images/1481641143236-ftm3.jpg`,
+          code: `35MM · LOVEPARADE-90S`,
+          subculture: `rave`,
+          galleryId: `gal-08`,
+          title: `Loveparade: მოცეკვავე შუქნიშნის ბოძზე`,
+          caption: `ტილმან ბრემბსის არქივი · კამუფლაჟის შარვალი, შეღებილი თმა და ზღვა ხალხი`
+        },
+        {
+          id: `ph-07`,
+          file: `images/1481641187209-ftm6.jpg`,
+          code: `35MM · BERLIN-STREET`,
+          subculture: `rave`,
+          galleryId: `gal-07`,
+          title: `ფუტურისტული სათვალე და ვერცხლისფერი კოსტიუმი`,
+          caption: `ტილმან ბრემბსის არქივი · 90-იანების ბერლინის ქუჩის რეივ-ესთეტიკა`
+        },
+        {
+          id: `ph-08`,
+          file: `images/1481641234828-ftm9.jpg`,
+          code: `35MM · CLUB-QUEER`,
+          subculture: `rave`,
+          galleryId: `gal-06`,
+          title: `ბერლინის საკლუბო ღამე და კემპ-თეატრალურობა`,
+          caption: `ტილმან ბრემბსის არქივი · კლუბური ფლეშ-ფოტოგრაფია სმარტფონების ეპოქამდე`
+        },
+        {
+          id: `ph-09`,
+          file: `images/1481641247868-ftm10.jpg`,
+          code: `35MM · RAVE-PORTRAIT`,
+          subculture: `rave`,
+          galleryId: `gal-06`,
+          title: `ლურჯად შეღებილი თმა და კამუფლაჟი (35მმ პორტრეტი)`,
+          caption: `ტილმან ბრემბსის არქივი · „თმას ფერადად ვიღებავდით, რომ სიბნელეში ერთმანეთი გვეპოვა“`
+        }
+      ];
+
+      const locations = [
+        {
+          id: `loc-kings-road`,
+          name: `King's Road & ბუტიკი SEX`,
+          city: `ლონდონი`,
+          region: `london`,
+          lat: 51.4875,
+          lng: -0.1687,
+          zoom: 6,
+          subculture: `punk`,
+          galleryId: `gal-01`,
+          timelineId: `tl-01`,
+          summary: `1976 წელს მალკოლმ მაკლარენისა და ვივიენ ვესტვუდის მაღაზია SEX-იდან დაიწყო ბრიტანული პანკის ვიზუალური რევოლუცია.`
+        },
+        {
+          id: `loc-islington`,
+          name: `ისლინგტონის სქუოთი (20 პანკი)`,
+          city: `ლონდონი`,
+          region: `london`,
+          lat: 51.5362,
+          lng: -0.1033,
+          zoom: 6,
+          subculture: `punk`,
+          galleryId: `gal-02`,
+          timelineId: `tl-04`,
+          summary: `1983 წლის დოკუმენტური ფილმის ადგილი: ავარიულ სახლში მცხოვრები 20 პანკი, ალექსის ლიდერობითა და მკაცრი წესით — „ჰეროინისა და წებოს გარეშე“.`
+        },
+        {
+          id: `loc-batcave`,
+          name: `კლუბი Batcave (სოჰო)`,
+          city: `ლონდონი`,
+          region: `london`,
+          lat: 51.5136,
+          lng: -0.1319,
+          zoom: 6,
+          subculture: `goth`,
+          galleryId: `gal-03`,
+          timelineId: `tl-03`,
+          summary: `1982–1985 წლების გოთიკური მექა: Specimen-ის ჯონი სლატი და ჯონ კლაინის კუბოს შესასვლელი.`
+        },
+        {
+          id: `loc-kensington`,
+          name: `კენსინგტონი & House of Shadows`,
+          city: `ლონდონი`,
+          region: `london`,
+          lat: 51.5008,
+          lng: -0.1935,
+          zoom: 6,
+          subculture: `goth`,
+          galleryId: `gal-04`,
+          timelineId: `tl-05`,
+          summary: `1987 წლის BBC-ის არქივი: დეივ ვანიანის ბუტიკი ატლასისა და მაქმანის კაბებით და ბრემ სტოკერის შთაგონებული ვამპირი გოთები.`
+        },
+        {
+          id: `loc-leeds`,
+          name: `ლიდსის პოსტ-პანკ/გოთ სცენა`,
+          city: `ლიდსი`,
+          region: `london`,
+          lat: 53.8008,
+          lng: -1.5491,
+          zoom: 6,
+          subculture: `goth`,
+          galleryId: `gal-05`,
+          timelineId: `tl-02`,
+          summary: `დეივ ბოლის (Soft Cell) თქმით, ლიდსი იყო პროვინციული გოთიკის დედაქალაქი — „რომანტიკული, ინტელექტუალური, ბაირონული“.`
+        },
+        {
+          id: `loc-tresor`,
+          name: `Tresor-ის მიწისქვეშა გვირაბი`,
+          city: `ბერლინი`,
+          region: `berlin`,
+          lat: 52.5106,
+          lng: 13.3822,
+          zoom: 6,
+          subculture: `rave`,
+          galleryId: `gal-06`,
+          timelineId: `tl-07`,
+          summary: `1991 წელს აღმოსავლეთ ბერლინის მიტოვებულ საცავში გახსნილი კლუბი, სადაც ტილმან ბრემბსმა 20,000-მდე 35მმ ფოტო გადაიღო.`
+        },
+        {
+          id: `loc-ewerk`,
+          name: `E-Werk & ტიერგარტენი (Loveparade)`,
+          city: `ბერლინი`,
+          region: `berlin`,
+          lat: 52.5145,
+          lng: 13.3501,
+          zoom: 6,
+          subculture: `rave`,
+          galleryId: `gal-07`,
+          timelineId: `tl-11`,
+          summary: `1993–1997: დილის 10-საათიანი რიგები, დოქტორ მოტეს Loveparade-ი და შეფუთული რაიხსტაგის ეპოქა.`
+        },
+        {
+          id: `loc-belgrade`,
+          name: `რაკოვიცა და ბელგრადის ქუჩები`,
+          city: `ბელგრადი`,
+          region: `belgrade`,
+          lat: 44.7866,
+          lng: 20.4489,
+          zoom: 6,
+          subculture: `dizelas`,
+          galleryId: `gal-09`,
+          timelineId: `tl-08`,
+          summary: `1992–1998 წლების Dizelaš ფენომენი: 250-მარკიანი Kappa „Danone“ სპორტულები, Diesel ჯინსები და კნელეს სტილი.`
+        },
+        {
+          id: `loc-moscow`,
+          name: `მოსკოვის პოსტ-საბჭოთა გოპნიკ-სცენა`,
+          city: `მოსკოვი`,
+          region: `moscow`,
+          lat: 55.7558,
+          lng: 37.6173,
+          zoom: 5,
+          subculture: `dizelas`,
+          galleryId: `gal-10`,
+          timelineId: `tl-10`,
+          summary: `სპორტული ტანსაცმლის კულტი, რომელიც 90-იანების კაპიტალიზმის ტრავმიდან იშვა და გოშა რუბჩინსკიმ გლობალურ პოდიუმზე აიტანა.`
+        },
+        {
+          id: `loc-harajuku`,
+          name: `ჰარაჯუკუ და ტაკეშიტას ქუჩა`,
+          city: `ტოკიო`,
+          region: `tokyo`,
+          lat: 35.6702,
+          lng: 139.7027,
+          zoom: 6,
+          subculture: `harajuku`,
+          galleryId: `gal-11`,
+          timelineId: `tl-09`,
+          summary: `საკვირაო საფეხმავლო სამოთხე: 1994 წლის Loose Socks მოდა და შოიჩი აოკის ჟურნალი FRUiTS (1997–2017).`
+        }
+      ];
+
+      const gallery = [
+        {
+          id: `gal-01`,
+          code: `ARC-PNK-1976`,
+          subculture: `punk`,
+          mediaType: `FILM_35MM`,
+          mediaLabel: `35მმ საარქივო ფირფიტა · Museum of Youth Culture`,
+          year: `1976–1977`,
+          title: `King's Road, SEX და DIY-ის დაბადება`,
+          locationId: `loc-kings-road`,
+          timelineId: `tl-01`,
+          sourceName: `Museum of Youth Culture — Matthew Worley`,
+          quoteOriginal: `“British punk emerged in 1976, coalescing around the Sex Pistols and spreading – virus-like – into the suburbs, provinces and cities of the UK.”`,
+          quoteKa: `„ბრიტანული პანკი 1976 წელს ჩამოყალიბდა Sex Pistols-ის გარშემო და ვირუსივით მოედო ქალაქებსა და პროვინციებს — მოქმედებამ აჯობა პასიურ მოხმარებას.“`,
+          wardrobe: `დახეული ქსოვილები (McLaren/Westwood), ფეტიშ-ელემენტები, ჯეიმი რიდის კოლაჟი, ფენზინი Sniffin' Glue`,
+          context: `1976 წლის დეკემბრის ტელე-ინტერვიუმ და 1977 წლის „God Save the Queen“-ის ყდამ პანკი მორალურ პანიკად და DIY პოლიტიკად აქცია.`
+        },
+        {
+          id: `gal-02`,
+          code: `VHS-PNK-1983`,
+          subculture: `punk`,
+          mediaType: `VHS_REEL`,
+          mediaLabel: `დოკუმენტური ვიდეო-ფირი · Kaaos82 / ავსტრალიური TV`,
+          year: `1983`,
+          title: `ისლინგტონის სქუოთი: „ფოტოს გადასაღებად უნდა გადაიხადო“`,
+          locationId: `loc-islington`,
+          timelineId: `tl-04`,
+          sourceName: `1983 Islington Squatter Punk Documentary (Kaaos82)`,
+          quoteOriginal: `“How's business this morning? Pretty good, I'm on about 12–13 quid... If you want a photograph you have to pay!”`,
+          quoteKa: `„როგორ მიდის დილის საქმე? მშვენივრად, უკვე 12–13 ფუნტი ვიშოვე... თუ ფოტო გინდა, უნდა გადაიხადო!“`,
+          wardrobe: `24 წლის ალექსის „ავსტრალიური სირაქლემას“ ვარცხნილობა, ფერადი მოჰოკები, დახეული ქურთუკები`,
+          context: `20 პანკი ისლინგტონის დანგრეულ სახლში ცხოვრობს (10 ადამიანი ერთ ოთახში, მეტსახელებით Bum Box, Scumbag, Animal). სახლში ორი წესია: არანაირი ჰეროინი და არანაირი წებოს ყნოსვა.`,
+          transcriptLines: [
+            `[00:18] KINGS RD: ტურისტები 12–13 ფუნტს იხდიან პანკებთან ფოტოს გადასაღებად.`,
+            `[01:04] ISLINGTON SQUAT: 20 ადამიანი ავარიულ სახლში; ზედა ოთახში 10 პანკი ერთად იძინებს.`,
+            `[02:12] HOUSE RULES: ალექსი აფრთხილებს უმცროს პანკს — წესრიგი, ჰეროინისა და წებოს გარეშე.`,
+            `[03:05] POLICE VISIT: პოლიცია ჩნდება მხოლოდ იმის გასარკვევად, რატომ იღებს ავსტრალიური TV „ბინძურ პანკებს“.`
+          ]
+        },
+        {
+          id: `gal-03`,
+          imageSrc: `images/2064.jpg`,
+          imageCaption: `Specimen & Batcave კლუბის სცენა (სოჰო, 1982)`,
+          code: `ARC-GTH-1982`,
+          subculture: `goth`,
+          mediaType: `FILM_35MM`,
+          mediaLabel: `საარქივო ფლაერი და ფოტო · Mick Mercer / Jon Klein`,
+          year: `1982–1985`,
+          title: `Batcave Club (სოჰო): კუბოს კარი და ჯონი სლატის Deathhawk`,
+          locationId: `loc-batcave`,
+          timelineId: `tl-03`,
+          sourceName: `The Guardian — Sylvia Patterson (2023)`,
+          quoteOriginal: `“I saw a meme the other day, a picture of me and it said: 'I was non-binary back when it was called goth.'” — Jonny Slut`,
+          quoteKa: `„ერთი მიმი ვნახე ჩემი ფოტოთი: ‚არაბინარული ვიყავი ჯერ კიდევ მაშინ, როცა ამას გოთს ეძახდნენ.‘“ — ჯონი სლატი (Specimen)`,
+          wardrobe: `გიგანტური Deathhawk, ბადის მაისურები, ტყვიების ქამრები, შავი ტუჩსაცხი, 5 £/კვირაში ლონდონური ოთახები`,
+          context: `ჯონ კლაინმა კლუბის შესასვლელად ძირგამოცლილი კუბო დააყენა; დიჯეი კრის ნიდსი ბოუისა და Gun Club-თან ერთად აბსურდულ ჩანაწერებს უკრავდა.`
+        },
+        {
+          id: `gal-04`,
+          code: `VHS-GTH-1987`,
+          subculture: `goth`,
+          mediaType: `VHS_REEL`,
+          mediaLabel: `BBC London Plus სატელევიზიო რეპორტაჟი · PAL VHS`,
+          year: `1987`,
+          title: `„House of Shadows“ და დეივ ვანიანის კენსინგტონის ბუტიკი`,
+          locationId: `loc-kensington`,
+          timelineId: `tl-05`,
+          sourceName: `1987: Meet the GOTHS | BBC Archive`,
+          quoteOriginal: `“Do you describe yourself as a Gothic? — No, I describe myself as a vampire... I've never got on with sunlight.”`,
+          quoteKa: `„თქვენს თავს გოთად მოიხსენიებთ? — არა, მე ვამპირი ვარ... მზის შუქთან ვერასდროს ვმეგობრობდი.“`,
+          wardrobe: `ჩინური აბრეშუმი, მაქმანი, ატლასი (The Damned-ის დეივ ვანიანის ბუტიკიდან 65 წლის ქალბატონებისთვისაც კი)`,
+          context: `ბრემ სტოკერისა და ედგარ ალან პოს ესთეტიკა: პანკის აგრესია შეიცვალა „ბნელი თეატრითა“ და კრეატიული ელეგანტურობით.`,
+          transcriptLines: [
+            `[00:12] INTRO: „პანკ-როკის აკლდამიდან უცნაური მუტაციები გამოდის — ტრანსილვანია ლონდონში გადმოსახლდა.“`,
+            `[01:15] SCREAMING MASTER: პოეზიის კითხვა სანთლების შუქზე, ბორკილებისა და წყევლის მეტაფორებით.`,
+            `[02:20] KENSINGTON SHOP: დეივ ვანიანის მეუღლე კერავს ატლასისა და მაქმანის კაბებს ყველა ასაკის კლიენტისთვის.`,
+            `[03:10] OUTRO: გაიბრწყინებს თუ მზის შუქზე ვამპირივით გაქრება ეს კულტი?`
+          ]
+        },
+        {
+          id: `gal-05`,
+          imageSrc: `images/3142.jpg`,
+          imageCaption: `ბრიტანული პოსტ-პანკი და ადრეული გოთ-სცენა (ლონდონი)`,
+          code: `ARC-GTH-2023`,
+          subculture: `goth`,
+          mediaType: `FILM_35MM`,
+          mediaLabel: `თანამედროვე არქივი · Antony Jones / Guardian`,
+          year: `2023`,
+          title: `გოთების დაბრუნება: Parma Ham, Salvia და Cassyette`,
+          locationId: `loc-leeds`,
+          timelineId: `tl-12`,
+          sourceName: `The Guardian — Goth's undead! (2023)`,
+          quoteOriginal: `“Most gothy kids today are not living in drug-berserk chaos or in threadbare squats... They're very health-conscious.” — Cassyette`,
+          quoteKa: `„დღევანდელი გოთი ახალგაზრდები აღარ ცხოვრობენ ნარკო-ქაოსში და დანგრეულ სქუოთებში... ისინი ჯანმრთელობაზე ზრუნავენ.“ — კასიეტი`,
+          wardrobe: `2-ფუტიანი Deathhawk, სამედიცინო მილებით ბოდი-მოდიფიკაცია (Salvia), Burberry SS23, TikTok „Whimsigoth“`,
+          context: `Wednesday Addams-ის ვირუსული ცეკვა The Cramps-ის მუსიკაზე და კლუბები Wraith და Monster Queen გოთიკას Z თაობას უბრუნებს.`
+        },
+        {
+          id: `gal-06`,
+          imageSrc: `images/1481641094688-tit1.jpg`,
+          imageCaption: `კლუბ Tresor-ის ნეონის აბრა (ტილმან ბრემბსის არქივი)`,
+          code: `35MM-BER-1991`,
+          subculture: `rave`,
+          mediaType: `FILM_35MM`,
+          mediaLabel: `ტილმან ბრემბსის 35მმ ფირი · Frontpage Magazine`,
+          year: `1991–1995`,
+          title: `Tresor-ის ნეონის აბრა და „Hartcore Light“ კედელი`,
+          locationId: `loc-tresor`,
+          timelineId: `tl-07`,
+          sourceName: `VICE / Noisey — Tilman Brembs Archive`,
+          quoteOriginal: `“Usually it was forbidden to photograph in the clubs, but I had a special kind of permission – where it exactly came from, I cannot say.”`,
+          quoteKa: `„ჩვეულებრივ კლუბებში ფოტოს გადაღება აკრძალული იყო, მაგრამ მე განსაკუთრებული ნებართვა მქონდა — საიდან, ამას ვერ ვიტყვი.“ — ტილმან ბრემბსი`,
+          wardrobe: `ფერადად შეღებილი სხეულის თმა (ბნელ კლუბში საპოვნელად), „Brain Machines“ შუქამრეკლი სათვალე, სმარტფონების გარეშე`,
+          context: `1990 წლის „სქუოთინგის ზაფხულის“ შემდეგ დასავლეთ ბერლინის ჰედონიზმი აღმოსავლეთის ცარიელ გვირაბებში გადავიდა.`
+        },
+        {
+          id: `gal-07`,
+          imageSrc: `images/1481641127135-geordiesareshit2.jpg`,
+          imageCaption: `ბერლინის აფთერფართი მიტოვებულ ეზოში (35მმ ფირი)`,
+          code: `35MM-BER-1995`,
+          subculture: `rave`,
+          mediaType: `FILM_35MM`,
+          mediaLabel: `35მმ ფირი · E-Werk & Reichstag (ტილმან ბრემბსი)`,
+          year: `1995`,
+          title: `DJ K-HAND შეფუთულ რაიხსტაგთან და E-Werk-ის დილის 10 საათი`,
+          locationId: `loc-ewerk`,
+          timelineId: `tl-10`,
+          sourceName: `VICE / Noisey — Berlin 90s Rave Era`,
+          quoteOriginal: `“In 1995, the Reichstag was wrapped up by Christo and Jeanne-Claude and even visitors from Detroit were visibly impressed.”`,
+          quoteKa: `„1995 წელს კრისტომ და ჟან-კლოდმა რაიხსტაგი შეფუთეს და დეტროიტიდან ჩამოსული DJ K-HAND-იც კი აშკარად მოხიბლული იყო.“`,
+          wardrobe: `Altern-8-ის სტილის კამუფლაჟი ბრიტანეთიდან, დოქტორ მოტეს გიჟის პერანგი, Prodigy-ის კონცერტის ქაოსი`,
+          context: `E-Werk-ის შესასვლელთან Loveparade-ის შემდეგ დილის 10 საათზე რიგი ისეთივე გრძელი იყო, როგორც დღეს ბერგჰაინთან.`
+        },
+        {
+          id: `gal-08`,
+          imageSrc: `images/1481641143236-ftm3.jpg`,
+          imageCaption: `Love Parade Berlin — მოცეკვავე ბოძზე (ტილმან ბრემბსი)`,
+          code: `VHS-BER-1997`,
+          subculture: `rave`,
+          mediaType: `VHS_REEL`,
+          mediaLabel: `ტექნო-ნაკადის VHS ჩანაწერი · Love Parade 1997`,
+          year: `1997`,
+          title: `Love Parade Berlin 1997: მასობრივი ცეკვა ტიერგარტენში`,
+          locationId: `loc-ewerk`,
+          timelineId: `tl-11`,
+          sourceName: `Love Parade Berlin 1997 (DJ commander_loop)`,
+          quoteOriginal: `“1991... 1994... 1999... I love dancing, together!”`,
+          quoteKa: `„1991... 1994... 1999... მიყვარს ცეკვა, ყველა ერთად!“ — 1997 წლის რეივის უწყვეტი აუდიო ნაკადი`,
+          wardrobe: `ნეონის აქსესუარები, თავისუფალი სპორტული ტანსაცმელი („იმ დროს მნიშვნელობა არ ჰქონდა, რა გეცვა“)`,
+          context: `ქალაქის ცენტრი ვეღარ იტევდა მოცეკვავეთა ნაკადს და აღლუმმა ტიერგარტენის პარკში გადაინაცვლა.`,
+          transcriptLines: [
+            `[00:10] KURFÜRSTENDAMM: ადრეული აღლუმის მონაწილეები სკანდირებენ — „Come with me!“`,
+            `[01:05] TIERGARTEN: ათასობით ადამიანი სმარტფონების გარეშე, უწყვეტი ტექნო რიტმი.`,
+            `[02:18] TECHNO MANTRA: „1994... 1991... I love dancing!“ — 90-იანების ბერლინის კოლექტიური ტრანსი.`
+          ]
+        },
+        {
+          id: `gal-09`,
+          imageSrc: `images/1994_house_part_DIZEL_MANIA_FB.jpg`,
+          imageCaption: `1994 House Party — Dizel Mania (ბელგრადი)`,
+          code: `ARC-DIZ-1995`,
+          subculture: `dizelas`,
+          mediaType: `FILM_35MM`,
+          mediaLabel: `საოჯახო/ქუჩის ფოტოარქივი · DIZEL MANIA (რაკოვიცა)`,
+          year: `1992–1995`,
+          title: `რაკოვიცას სკოლის მოსწავლეები: Kappa „Danone“ და კნელეს სილუეტი`,
+          locationId: `loc-belgrade`,
+          timelineId: `tl-08`,
+          sourceName: `New East Digital Archive — Aleks Eror (2017)`,
+          quoteOriginal: `“A German would buy a tracksuit to go jogging, while a Serb would wear it for its prestige.” — Bojan Savić`,
+          quoteKa: `„გერმანელი სპორტულს სარბენად იყიდდა, სერბი კი — პრესტიჟისთვის.“ — ბოიან სავიჩი (Dizelaš კოლექციონერი)`,
+          wardrobe: `250 DM Kappa სპორტული, 100 DM Diesel ჯინსი, 100 DM Versace ქამარი, Air Max BW / Reebok Pump, პეიჯერი, ოქროს ჯაჭვი`,
+          context: `ალექსანდარ „კნელე“ კნეჟევიჩმა (მოკლეს 1992 წელს, 21 წლის ასაკში) დანერგა ზედას შარვალში ჩატანების სტილი, რათა სროლის დროს იარაღი არ ჩამოვარდნოდა.`
+        },
+        {
+          id: `gal-10`,
+          code: `ARC-GOP-1998`,
+          subculture: `dizelas`,
+          mediaType: `FILM_35MM`,
+          mediaLabel: `კინო და მოდის ქრონიკა · The Wounds (1998) / მოსკოვი`,
+          year: `1998–2017`,
+          title: `„ჭრილობები“ (Rane), მოსკოვის Adidas და გოშა რუბჩინსკი`,
+          locationId: `loc-moscow`,
+          timelineId: `tl-10`,
+          sourceName: `New East Digital Archive / Anastasiia Fedorova`,
+          quoteOriginal: `“Russia's Adidas affection might be an echo of its troubled entrance into capitalism — promising happiness through owning things.”`,
+          quoteKa: `„რუსეთის სიყვარული Adidas-ის მიმართ კაპიტალიზმში მტკივნეული შესვლის ექოა — ბედნიერების დაპირება ნივთების ფლობით.“`,
+          wardrobe: `სამზოლიანი Adidas სპორტულები, წინდებში ჩატანილი შარვლები; თანამედროვე Mimi Mercedez-ის კლიპები`,
+          context: `როგორც სერბულ Dizelaš-ს, ისე რუსულ Gopnik-ს საერთო ფესვები ჰქონდა 90-იანების ინფლაციასა და კრიმინალურ რომანტიკაში.`
+        },
+        {
+          id: `gal-11`,
+          code: `VHS-TYO-1994`,
+          subculture: `harajuku`,
+          mediaType: `VHS_REEL`,
+          mediaLabel: `იაპონური სატელევიზიო რეპორტაჟი · 1994 Loose Socks`,
+          year: `1994`,
+          title: `Loose Socks და Sock Touch: წინააღმდეგობა წესების დარღვევის გარეშე`,
+          locationId: `loc-harajuku`,
+          timelineId: `tl-09`,
+          sourceName: `ルーズソックス 1994 (Kara P Sounds ტრანსკრიპტი)`,
+          quoteOriginal: `“校則に書いてないじゃん — It's not written in the school rules! Not too serious, yet not breaking the rules.”`,
+          quoteKa: `„სკოლის წესდებაში ხომ არ წერია, როგორ უნდა გეჭიროს ჩანთა! ზედმეტად ბეჯითიც არ ჩანხარ და არც წესს არღვევ.“`,
+          wardrobe: `სქელი დაშვებული თეთრი წინდები (Loose Socks), Sock Touch წებო ორ ადგილას ან ორმხრივი სკოჩი, ცალ მხარზე გადაკიდებული ჩანთა`,
+          context: `წებო Sock Touch 20 წლით ადრე წინდების ასაწევად შეიქმნა, მაგრამ 1994 წელს გოგონებმა იგი სპეციფიკური ნაკეცის დასაფიქსირებლად გამოიყენეს, რომ ფეხი უფრო გამხდარი გამოჩენილიყო.`,
+          transcriptLines: [
+            `[00:14] INTERVIEW: „პატარა წინდები საშინლად გოიმურია — როცა სახლში Loose Socks არ გაქვს, მთელი დღე ხასიათი გიფუჭდება.“`,
+            `[01:08] SOCK TOUCH HACK: წებოს უსვამენ ორ წერტილში ან საკანცელარიო ორმხრივ ლენტს იყენებენ იდეალური ნაკეცისთვის.`,
+            `[02:15] POLL (>70%): გამოკითხულ სკოლის მოსწავლე გოგონათა 70%-ზე მეტი ამბობს, რომ ასე ფეხები უფრო გამხდარი ჩანს.`,
+            `[03:10] BAG SUBVERSION: ჩანთას მხოლოდ ცალ მხარზე იკიდებენ — „წესებში მხოლოდ თეთრი წინდა წერია, ტარების წესი — არა.“`
+          ]
+        },
+        {
+          id: `gal-12`,
+          code: `ARC-TYO-1997`,
+          subculture: `harajuku`,
+          mediaType: `FILM_35MM`,
+          mediaLabel: `ქუჩის ჟურნალის არქივი · FRUiTS (1997–2017)`,
+          year: `1997–2017`,
+          title: `შოიჩი აოკის FRUiTS და ჰარაჯუკუს „სიკვდილი“ 2017 წელს`,
+          locationId: `loc-harajuku`,
+          timelineId: `tl-12`,
+          sourceName: `PERSPEX — Harajuku Fashion is Dead (2021)`,
+          quoteOriginal: `“Fashion is an act of self-expression, linked to the foundation of humanity. It is as important as art, music and literature.” — Shoichi Aoki`,
+          quoteKa: `„მოდა თვითგამოხატვის აქტია, დაკავშირებული კაცობრიობის საფუძველთან. იგი ისეთივე მნიშვნელოვანია, როგორც ხელოვნება, მუსიკა და ლიტერატურა.“ — შოიჩი აოკი`,
+          wardrobe: `Lolita, Visual Kei, Gyaru, Loligoth — სტილების თავისუფალი შერევა განსჯისა და საზღვრების გარეშე`,
+          context: `2017 წელს FRUiTS დაიხურა ფრაზით „ფოტოგრაფირებისთვის მაგარი ბავშვები აღარ დარჩნენ“ — ქუჩებში მანქანები, Uniqlo და სოციალური მედიის ერთფეროვნება შევიდა.`
+        }
+,
+        {
+          id: `gal-13`,
+          code: `35MM-BER-1993`,
+          subculture: `rave`,
+          mediaType: `FILM_35MM`,
+          mediaLabel: `ტილმან ბრემბსის 35მმ ფირი · ბერლინის ქუჩის პარადი`,
+          imageSrc: `images/1481641187209-ftm6.jpg`,
+          imageCaption: `ვერცხლისფერი რეივ-კოსტიუმი და სარკისებრი სათვალე (ბერლინი)`,
+          year: `1993`,
+          title: `ფუტურისტული სხეული: ვერცხლისფერი ვინილი და სარკის სათვალე`,
+          locationId: `loc-ewerk`,
+          timelineId: `tl-10`,
+          sourceName: `VICE / Noisey — Tilman Brembs Archive`,
+          quoteOriginal: `“People wore the craziest outfits, because nobody was taking pictures with smartphones to post them online the next morning.”`,
+          quoteKa: `„ხალხს ყველაზე გიჟური სამოსი ეცვა, რადგან სმარტფონებით არავინ იღებდა ფოტოებს მეორე დილით ინტერნეტში ასატვირთად.“`,
+          wardrobe: `მეტალიზებული ლიკრა, ლურჯი პლატფორმა-ჩექმები, ხელნაკეთი სარკისებრი სათვალეები`,
+          context: `90-იანების ბერლინის ქუჩის რეივებზე სხეული იქცა ექსპერიმენტულ სკულპტურად, სრულიად თავისუფალი ციფრული კონტროლისგან.`
+        },
+        {
+          id: `gal-14`,
+          code: `35MM-BER-1994`,
+          subculture: `rave`,
+          mediaType: `FILM_35MM`,
+          mediaLabel: `ტილმან ბრემბსის 35მმ ფირი · ბერლინის საკლუბო ღამე`,
+          imageSrc: `images/1481641234828-ftm9.jpg`,
+          imageCaption: `კემპ-თეატრალურობა და საკლუბო ფლეშ-პორტრეტი (ბერლინი)`,
+          year: `1994`,
+          title: `კემპი და ქვიარ-თეატრალურობა 90-იანების ბერლინის კლუბებში`,
+          locationId: `loc-tresor`,
+          timelineId: `tl-07`,
+          sourceName: `VICE / Noisey — Tilman Brembs Archive`,
+          quoteOriginal: `“The club was a safe zone where every identity could exaggerate itself without fear.”`,
+          quoteKa: `„კლუბი იყო უსაფრთხო ზონა, სადაც ნებისმიერ იდენტობას შეეძლო საკუთარი თავის უსაზღვროდ გაზვიადება შიშის გარეშე.“`,
+          wardrobe: `ლატექსის კორსეტები, ნეონის წამწამები, თეატრალური გრიმი და ვინილის აქსესუარები`,
+          context: `ბერლინის რეივ-კულტურამ გააერთიანა ტექნო-მინიმალიზმი და ექსტრავაგანტული ქვიარ-ესთეტიკა.`
+        },
+        {
+          id: `gal-15`,
+          code: `35MM-BER-1992`,
+          subculture: `rave`,
+          mediaType: `FILM_35MM`,
+          mediaLabel: `ტილმან ბრემბსის 35მმ ფირი · Frontpage Portrait`,
+          imageSrc: `images/1481641247868-ftm10.jpg`,
+          imageCaption: `ლურჯად შეღებილი თმა და კამუფლაჟი (35მმ ახლო პორტრეტი)`,
+          year: `1992`,
+          title: `ლურჯი პიგმენტი და კამუფლაჟი: რეივერის 35მმ პორტრეტი`,
+          locationId: `loc-tresor`,
+          timelineId: `tl-07`,
+          sourceName: `VICE / Noisey — Tilman Brembs Archive`,
+          quoteOriginal: `“We dyed our hair in bright neon shades so we could find each other in the pitch-dark fog of the club.”`,
+          quoteKa: `„თმას კაშკაშა ფერებად ვიღებავდით, რომ კლუბის სრულ სიბნელესა და კვამლში ერთმანეთი გვეპოვა.“`,
+          wardrobe: `ლურჯად შეღებილი მოკლე თმა, კამუფლაჟის ზედა, სეპტუმის პირსინგი`,
+          context: `35მმ ფირის პირდაპირი ფლეში ზუსტად გადმოსცემს 90-იანი წლების ბერლინის ავთენტურ ტექსტურას.`
+        }
+      ];
+
+      const timeline = [
+        {
+          id: `tl-01`,
+          year: 1976,
+          displayYear: `1976`,
+          subculture: `punk`,
+          title: `ბუტიკი SEX და Sex Pistols: ბრიტანული პანკის აფეთქება`,
+          city: `ლონდონი (King's Road)`,
+          locationId: `loc-kings-road`,
+          galleryId: `gal-01`,
+          quote: `„დახეული ესთეტიკა, ფეტიშ-სამოსი და DIY პოლიტიკა — 1976 წლის ტელე-სკანდალმა პანკი სუბურბიებიდან მთელ ბრიტანეთში გაავრცელა.“`,
+          summary: `მალკოლმ მაკლარენმა და ვივიენ ვესტვუდმა ჩამოაყალიბეს პანკის ვიზუალური კოდი, ხოლო Buzzcocks-ის Spiral Scratch-მა (1977) და ფენზინმა Sniffin' Glue-მ დამოუკიდებელი მედია შექმნა.`
+        },
+        {
+          id: `tl-02`,
+          year: 1979,
+          displayYear: `1979–80`,
+          subculture: `goth`,
+          title: `Bauhaus (Bela Lugosi's Dead) და ლიდსის პოსტ-პანკი`,
+          city: `ლონდონი / ლიდსი`,
+          locationId: `loc-leeds`,
+          galleryId: `gal-05`,
+          quote: `„ეს იყო რომანტიკული, ინტელექტუალური, ბაირონული... გოთები ძალიან მგრძნობიარე და ნაზ ბავშვებად მიმაჩნდა.“ — დეივ ბოლი (Soft Cell)`,
+          summary: `პანკის სიბრაზე გაუცხოებასა და ბნელ ატმოსფეროში გადაიზარდა: Bauhaus (1979), Siouxsie and the Banshees (Christine, 1980) და Joy Division (Closer, 1980).`
+        },
+        {
+          id: `tl-03`,
+          year: 1982,
+          displayYear: `1982`,
+          subculture: `goth`,
+          title: `კლუბი Batcave იხსნება სოჰოში: Specimen და კუბოს კარი`,
+          city: `ლონდონი (სოჰო)`,
+          locationId: `loc-batcave`,
+          galleryId: `gal-03`,
+          quote: `„თავისუფლება და უპატივცემულობა — შეგვეძლო გადავცმულიყავით, ვყოფილიყავით სულელები და ბოუის შემდეგ კენ დოდის ფირფიტა დაგვეკრა.“ — კრის ნიდსი`,
+          summary: `ჯონი სლატმა (Deathhawk ვარცხნილობა) და ჯონ კლაინმა შექმნეს ადრეული გოთიკის მთავარი კლუბი (1982–1985), სადაც გლამ-როკი და საშინელებათა კინო შეერთდა.`
+        },
+        {
+          id: `tl-04`,
+          year: 1983,
+          displayYear: `1983`,
+          subculture: `punk`,
+          title: `ისლინგტონის სქუოთერი პანკები: 20 ადამიანი ავარიულ სახლში`,
+          city: `ლონდონი (ისლინგტონი)`,
+          locationId: `loc-islington`,
+          galleryId: `gal-02`,
+          quote: `„ამ სახლში მხოლოდ ორი წესია: არანაირი ჰეროინი და არანაირი წებოს ყნოსვა.“ — ალექსი, 24 წლის ლიდერი`,
+          summary: `King's Road-ზე ტურისტებისთვის ფოტოების გაყიდვით (12–13 ფუნტი დილით) პანკებმა ქუჩის ეკონომიკა შექმნეს; სქუოთში პოეზიას, კატასა და 18 წლის იუბილეს იყოფდნენ.`
+        },
+        {
+          id: `tl-05`,
+          year: 1987,
+          displayYear: `1987`,
+          subculture: `goth`,
+          title: `BBC-ის „Meet the GOTHS“ და დეივ ვანიანის კენსინგტონის ბუტიკი`,
+          city: `ლონდონი (კენსინგტონი)`,
+          locationId: `loc-kensington`,
+          galleryId: `gal-04`,
+          quote: `„შავი სამოსი სენსუალურია და ყოველდღიურ რუტინაზე უფრო საინტერესო — ეს ერთგვარი ბნელი თეატრია.“`,
+          summary: `გვიან 80-იანებში გოთიკა ჩამოყალიბდა როგორც ელიტარული, ქალური და თეატრალური მოდა, თუმცა BBC ეჭვობდა, გადაურჩებოდა თუ არა იგი მეინსტრიმის შუქს.`
+        },
+        {
+          id: `tl-06`,
+          year: 1990,
+          displayYear: `1990`,
+          subculture: `rave`,
+          title: `„სქუოთინგის ზაფხული“ ბერლინის კედლის დაცემის შემდეგ`,
+          city: `აღმოსავლეთ ბერლინი`,
+          locationId: `loc-tresor`,
+          galleryId: `gal-06`,
+          quote: `„როცა კედელი დაეცა, ნანგრევებს, ცარიელ საწყობებსა და სქუოთებს შორის სრულიად ახალი მუსიკალური სცენა დაიბადა.“`,
+          summary: `მთავრობის მიერ შენობების დაბრუნების შემდეგაც სივრცეების ათვისების მენტალიტეტი გაგრძელდა და დროებითი ტექნო კლუბების ქსელად იქცა.`
+        },
+        {
+          id: `tl-07`,
+          year: 1991,
+          displayYear: `1991–92`,
+          subculture: `rave`,
+          title: `Tresor იხსნება მიტოვებულ გვირაბში; Frontpage-ის 35მმ არქივი`,
+          city: `ბერლინი (Leipziger Str.)`,
+          locationId: `loc-tresor`,
+          galleryId: `gal-06`,
+          quote: `„დასავლეთ ბერლინის ჰედონისტური თავისუფლება აღმოსავლეთის ცარიელ გვირაბში გადაბარგდა და შექმნა Tresor.“`,
+          summary: `ფოტოგრაფმა ტილმან ბრემბსმა Tresor-სა (1991) და ჟურნალ Frontpage-ში (1992) მუშაობით შექმნა 20,000-კადრიანი შეუფასებელი არქივი.`
+        },
+        {
+          id: `tl-08`,
+          year: 1992,
+          displayYear: `1992`,
+          subculture: `dizelas`,
+          title: `Dizelaš ბუმი ბელგრადში: Kappa „Danone“ და კნელეს სილუეტი`,
+          city: `ბელგრადი`,
+          locationId: `loc-belgrade`,
+          galleryId: `gal-09`,
+          quote: `„კაცს აცვია ათასი მარკის ტანსაცმელი მაშინ, როცა მამამისი სახელმწიფო ქარხანაში 5 მარკას გამოიმუშავებს.“ — ბოიან სავიჩი`,
+          summary: `სანქციებისა და ჰიპერინფლაციის ფონზე განგსტერმა კნელემ სპორტული ზედა შარვალში ჩაიტანა; იტალიური სპორტული მოდა ემბარგოთი გამოწვეული სიღარიბის წინააღმდეგ კონტრ-რეაქციად იქცა.`
+        },
+        {
+          id: `tl-09`,
+          year: 1994,
+          displayYear: `1994`,
+          subculture: `harajuku`,
+          title: `Loose Socks ტოკიოში: წებო Sock Touch და ფარული სუბვერსია`,
+          city: `ტოკიო (ჰარაჯუკუ)`,
+          locationId: `loc-harajuku`,
+          galleryId: `gal-11`,
+          quote: `„სკოლის წესები კრძალავს დარღვევას, მაგრამ იქ არ წერია, რამდენად ფართო უნდა იყოს თეთრი წინდა.“`,
+          summary: `იაპონელი სკოლის მოსწავლეების 70%-ზე მეტმა აირჩია დაშვებული თეთრი წინდები და ცალ მხარზე გადაკიდებული ჩანთა — ინდივიდუალიზმი მკაცრი ფორმის შიგნით.`
+        },
+        {
+          id: `tl-10`,
+          year: 1995,
+          displayYear: `1995`,
+          subculture: `rave`,
+          title: `შეფუთული რაიხსტაგი და ბელგრადული დოკუმენტალიზმი („Obituary“)`,
+          city: `ბერლინი / მოსკოვი`,
+          locationId: `loc-moscow`,
+          galleryId: `gal-07`,
+          quote: `„1995 წელს გავიდა დოკუმენტური ფილმი See You in the Obituary, ხოლო ბერლინში დეტროიტელი DJ K-HAND რაიხსტაგთან პოზირებდა.“`,
+          summary: `ევროპის ორი სხვადასხვა პოლუსი: ბერლინში საერთაშორისო რეივ-სცენის ზეიმი, ბალკანეთსა და რუსეთში კი პოსტ-სოციალისტური ქუჩის სტილის კრისტალიზაცია.`
+        },
+        {
+          id: `tl-11`,
+          year: 1997,
+          displayYear: `1997`,
+          subculture: `harajuku`,
+          title: `Love Parade ტიერგარტენში და ჟურნალ FRUiTS-ის პირველი ნომერი`,
+          city: `ბერლინი / ტოკიო`,
+          locationId: `loc-ewerk`,
+          galleryId: `gal-08`,
+          quote: `„ყოველ ფოტოს თან ახლდა ტანსაცმლის აღწერა, შთაგონება და მატარებლის ისტორია — ეს იყო ინტერნეტამდელი სოციალური ქსელი.“`,
+          summary: `ტოკიოში შოიჩი აოკიმ დააარსა FRUiTS, ხოლო ბერლინში Loveparade-მა ცენტრალური ქუჩებიდან ტიერგარტენში გადაინაცვლა.`
+        },
+        {
+          id: `tl-12`,
+          year: 2017,
+          displayYear: `2017–2023`,
+          subculture: `goth`,
+          title: `FRUiTS-ის დახურვა (2017), Dizel Mania და 2023 წლის გოთ-ტალღა`,
+          city: `ტოკიო / ბელგრადი / ლონდონი`,
+          locationId: `loc-kensington`,
+          galleryId: `gal-12`,
+          quote: `„ფოტოგრაფირებისთვის მაგარი ბავშვები აღარ დარჩნენ“ (2017) vs „გოთიკა არასდროს მომკვდარა“ (2023).`,
+          summary: `ჰარაჯუკუს კომერციალიზაციის ფონზე (Uniqlo), სერბული 90-იანებისა და ბრიტანული გოთიკის ესთეტიკა (Wednesday, Cassyette, Salvia) TikTok-ის ეპოქაში ბრუნდება.`
+        }
+      ];
+
+      // 20 quantitative & attribute records for D3.js (exceeds min 15)
+      const vizRecords = [
+        { id: `vz-01`, year: 1976, subculture: `punk`, label: `SEX Boutique & Pistols`, impact: 94, diy: 89, barrier: 28, eventIds: [`tl-01`], note: `დახეული სამოსი და ფეტიშ-ელემენტები King's Road-ზე.` },
+        { id: `vz-02`, year: 1977, subculture: `punk`, label: `Sniffin' Glue ფენზინი`, impact: 85, diy: 98, barrier: 8, eventIds: [`tl-01`], note: `ხელნაკეთი კოპირებული ჟურნალი და Buzzcocks-ის DIY ჩანაწერი.` },
+        { id: `vz-03`, year: 1979, subculture: `goth`, label: `Bauhaus — Bela Lugosi`, impact: 88, diy: 72, barrier: 25, eventIds: [`tl-02`], note: `პანკიდან ბნელი ატმოსფერული პოსტ-პანკის გამოყოფა.` },
+        { id: `vz-04`, year: 1981, subculture: `goth`, label: `ლიდსის სინთ-გოთი`, impact: 74, diy: 76, barrier: 22, eventIds: [`tl-02`], note: `Soft Cell-ის „Martin“ და პროვინციული გოთების მგრძნობელობა.` },
+        { id: `vz-05`, year: 1982, subculture: `goth`, label: `Batcave (Jonny Slut)`, impact: 92, diy: 84, barrier: 20, eventIds: [`tl-03`], note: `Deathhawk ვარცხნილობა და £5/კვირაში ნაქირავები ლონდონი.` },
+        { id: `vz-06`, year: 1983, subculture: `punk`, label: `ისლინგტონის სქუოთი`, impact: 81, diy: 96, barrier: 12, eventIds: [`tl-04`], note: `20 პანკი ავარიულ სახლში; £12–13 ტურისტების ფოტოებით.` },
+        { id: `vz-07`, year: 1984, subculture: `punk`, label: `Anarcho-Punk (Crass)`, impact: 78, diy: 95, barrier: 10, eventIds: [`tl-01`, `tl-04`], note: `ანტისაომარი პოლიტიკა და უარყოფა როგორც კრეატიულობა.` },
+        { id: `vz-08`, year: 1987, subculture: `goth`, label: `ვანიანის ბუტიკი (BBC)`, impact: 83, diy: 54, barrier: 46, eventIds: [`tl-05`], note: `ჩინური აბრეშუმი, ატლასი და ვამპირული თეატრი კენსინგტონში.` },
+        { id: `vz-09`, year: 1990, subculture: `rave`, label: `სქუოთინგის ზაფხული`, impact: 86, diy: 93, barrier: 10, eventIds: [`tl-06`], note: `კედლის დაცემა და ცარიელი შენობების დაკავება აღმ. ბერლინში.` },
+        { id: `vz-10`, year: 1991, subculture: `rave`, label: `Tresor-ის გვირაბი`, impact: 96, diy: 82, barrier: 18, eventIds: [`tl-07`], note: `ტილმან ბრემბსის 35მმ ფოტოარქივის დასაწყისი.` },
+        { id: `vz-11`, year: 1992, subculture: `dizelas`, label: `Kappa „Danone“ / კნელე`, impact: 90, diy: 38, barrier: 96, eventIds: [`tl-08`], note: `250 DM სპორტული 5 DM ხელფასთან შედარებით — უმაღლესი სტატუსის ბარიერი.` },
+        { id: `vz-12`, year: 1993, subculture: `dizelas`, label: `Diesel & Versace ქამარი`, impact: 82, diy: 32, barrier: 92, eventIds: [`tl-08`], note: `100 DM ჯინსი და ოქროს ჯაჭვები ჰიპერინფლაციის ფონზე.` },
+        { id: `vz-13`, year: 1994, subculture: `harajuku`, label: `Loose Socks & Sock Touch`, impact: 89, diy: 86, barrier: 24, eventIds: [`tl-09`], note: `სასკოლო წინდის >70%-იანი მოდიფიკაცია წებოთი და ორმხრივი სკოჩით.` },
+        { id: `vz-14`, year: 1995, subculture: `rave`, label: `Brain Machines & E-Werk`, impact: 84, diy: 74, barrier: 34, eventIds: [`tl-10`], note: `შუქამრეკლი სათვალეები, Altern-8 კამუფლაჟი და შეფუთული რაიხსტაგი.` },
+        { id: `vz-15`, year: 1996, subculture: `dizelas`, label: `მოსკოვის Adidas ტალღა`, impact: 79, diy: 44, barrier: 74, eventIds: [`tl-10`], note: `პოსტ-საბჭოთა გოპნიკ-ესთეტიკა ნივთების ფლობის კულტით.` },
+        { id: `vz-16`, year: 1997, subculture: `rave`, label: `Love Parade Tiergarten`, impact: 95, diy: 68, barrier: 22, eventIds: [`tl-11`], note: `დოქტორ მოტეს აღლუმი, რომელმაც ბერლინის ცენტრი ვეღარ დაიტია.` },
+        { id: `vz-17`, year: 1997, subculture: `harajuku`, label: `ჟურნალი FRUiTS (აოკი)`, impact: 97, diy: 91, barrier: 36, eventIds: [`tl-11`], note: `ჰარაჯუკუს საკვირაო ქუჩის სრული თავისუფლება — Lolita, Gyaru, Visual Kei.` },
+        { id: `vz-18`, year: 1998, subculture: `dizelas`, label: `ფილმი Rane (The Wounds)`, impact: 80, diy: 52, barrier: 65, eventIds: [`tl-08`, `tl-10`], note: `სერბული „La Haine“ — ბელგრადული გენგსტერიზმის დროის კაფსულა.` },
+        { id: `vz-19`, year: 2017, subculture: `harajuku`, label: `FRUiTS-ის დახურვა`, impact: 76, diy: 30, barrier: 58, eventIds: [`tl-12`], note: `სამანქანო მოძრაობის დაბრუნებამ და Uniqlo-მ ქუჩის ავთენტურობა შეავიწროვა.` },
+        { id: `vz-20`, year: 2023, subculture: `goth`, label: `TikTok Goth (Salvia / Cassyette)`, impact: 91, diy: 64, barrier: 55, eventIds: [`tl-12`], note: `Wednesday Addams, Burberry და სუფთა ცხოვრების წესის ნეო-გოთიკა.` }
+      ];
+
+      return { subcultures, locations, gallery, timeline, vizRecords, archivalContactPhotos };
+    })();
+
+    /* =========================================================================
+       MODULE 2: EVENT BUS (CustomEvent Communication Layer)
+       ========================================================================= */
+    const EventBus = (function() {
+      const target = new EventTarget();
+      return {
+        emit: function(eventName, detail) {
+          target.dispatchEvent(new CustomEvent(eventName, { detail }));
+          const msgEl = document.getElementById(`sync-status-msg`);
+          if (msgEl && detail && detail.statusText) {
+            msgEl.textContent = detail.statusText;
+          }
+        },
+        on: function(eventName, handler) {
+          target.addEventListener(eventName, function(e) {
+            handler(e.detail);
+          });
+        }
+      };
+    })();
+
+    /* =========================================================================
+       MODULE 3: DOCUMENTARY GALLERY / SLIDESHOW (Vanilla JS Engine)
+       ========================================================================= */
+    const GalleryModule = (function() {
+      let currentIndex = 0;
+      let activeFilter = `all`;
+      let filteredSlides = ArchiveData.gallery.slice();
+      let autoplayTimer = null;
+      let reelTimer = null;
+      let reelProgressVal = 0;
+
+      function render() {
+        const track = document.getElementById(`gallery-track`);
+        const thumbs = document.getElementById(`gallery-thumbs`);
+        const contactGrid = document.getElementById(`contact-sheet-grid`);
+        if (!track || !thumbs) return;
+
+        if (contactGrid && ArchiveData.archivalContactPhotos) {
+          contactGrid.innerHTML = ArchiveData.archivalContactPhotos.map(ph => `
+            <button type="button" class="contact-frame" onclick="openContactPhoto('${ph.galleryId}', '${ph.title.replace(/'/g, "\'")}')">
+              <img src="${ph.file}" alt="${ph.title}" loading="lazy">
+              <span style="color:var(--plate-accent); font-weight:700;">${ph.code}</span>
+              <span>${ph.title}</span>
+            </button>
+          `).join(``);
+        }
+
+        filteredSlides = activeFilter === `all`
+          ? ArchiveData.gallery.slice()
+          : ArchiveData.gallery.filter(item => item.subculture === activeFilter);
+
+        if (currentIndex >= filteredSlides.length) currentIndex = 0;
+
+        track.innerHTML = filteredSlides.map((item, idx) => {
+          const sc = ArchiveData.subcultures[item.subculture];
+          const isVideo = item.mediaType === `VHS_REEL`;
+          const transcriptHtml = isVideo && item.transcriptLines
+            ? `<div class="reel-controls">
+                 <button type="button" class="reel-play-btn" id="reel-btn-${item.id}" onclick="toggleReelPlay('${item.id}')">▶ ტრანსკრიპტის დაკვრა</button>
+                 <div class="reel-scrubber" aria-hidden="true"><div class="reel-progress" id="reel-prog-${item.id}"></div></div>
+                 <span class="mono-label" style="color:var(--plate-accent);" id="reel-time-${item.id}">00:00 / 03:30</span>
+               </div>
+               <div class="mono-label" style="color:var(--plate-ink); background:var(--plate-bg); padding:8px; border:1px dashed var(--plate-muted);" id="reel-line-${item.id}">
+                 ${item.transcriptLines[0]}
+               </div>`
+            : ``;
+
+          return `
+            <article class="gallery-slide" data-slide-id="${item.id}">
+              <div class="slide-plate">
+                <div class="plate-sprockets">
+                  <span>${item.code} · ${item.year}</span>
+                  <span class="plate-type-badge">${isVideo ? `VHS BROADCAST REEL` : `35MM ARCHIVE PLATE`}</span>
+                </div>
+                ${item.imageSrc ? `
+                <div class="plate-photo-wrap">
+                  <img src="${item.imageSrc}" alt="${item.title}" loading="lazy">
+                  <div class="plate-photo-caption">
+                    <span>${item.imageCaption || item.title}</span>
+                    <span>${item.code}</span>
+                  </div>
+                </div>` : ``}
+                <div class="plate-frame">
+                  <div class="mono-label" style="color:var(--plate-accent);">${item.mediaLabel}</div>
+                  <blockquote class="plate-quote">${item.quoteOriginal}</blockquote>
+                  <p class="plate-quote-ka">${item.quoteKa}</p>
+                  ${transcriptHtml}
+                </div>
+                <div class="plate-meta-grid">
+                  <div><strong>წყარო</strong>${item.sourceName}</div>
+                  <div><strong>სუბკულტურა</strong>${sc ? sc.label : item.subculture}</div>
+                </div>
+              </div>
+              <div class="slide-dossier">
+                <div>
+                  <div class="slide-tags">
+                    <span class="bare-tag" style="color:${sc ? sc.color : `var(--primary)`};">${sc ? sc.labelKa : ``}</span>
+                    <span class="mono-label">${item.year}</span>
+                  </div>
+                  <h3 style="margin-top:var(--space-xs); font-size:clamp(1.25rem, 1.1rem + 0.5vw, 1.55rem);">${item.title}</h3>
+                  <p style="margin-top:var(--space-sm);">${item.context}</p>
+                  <div class="slide-specs">
+                    <div><strong>სტილის ატრიბუტები:</strong> ${item.wardrobe}</div>
+                  </div>
+                </div>
+                <div class="slide-actions">
+                  <button type="button" class="btn btn-primary" onclick="jumpFromGalleryToMap('${item.locationId}', '${item.timelineId}', '${item.id}')">
+                    რუკაზე ნახვა
+                  </button>
+                  <button type="button" class="btn btn-secondary" onclick="jumpFromGalleryToTimeline('${item.timelineId}')">
+                    თაიმლაინზე გადასვლა
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join(``);
+
+        thumbs.innerHTML = filteredSlides.map((item, idx) => `
+          <button type="button" class="thumb-btn ${idx === currentIndex ? `is-active` : ``}" onclick="goToGalleryIndex(${idx})">
+            ${item.imageSrc ? `<img class="thumb-photo" src="${item.imageSrc}" alt="${item.title}" loading="lazy">` : ``}
+            <span class="mono-label">${item.code} · ${item.year}</span>
+            <span class="thumb-title">${item.title}</span>
+          </button>
+        `).join(``);
+
+        updatePosition();
+      }
+
+      function updatePosition() {
+        const track = document.getElementById(`gallery-track`);
+        const counter = document.getElementById(`gallery-counter`);
+        const thumbs = document.getElementById(`gallery-thumbs`);
+        if (!track) return;
+
+        track.style.transform = `translateX(-${currentIndex * 100}%)`;
+        if (counter) {
+          const cur = String(currentIndex + 1).padStart(2, `0`);
+          const tot = String(filteredSlides.length).padStart(2, `0`);
+          counter.textContent = `${cur} / ${tot}`;
+        }
+        if (thumbs) {
+          const btns = thumbs.querySelectorAll(`.thumb-btn`);
+          btns.forEach((b, i) => b.classList.toggle(`is-active`, i === currentIndex));
+        }
+      }
+
+      function goToSlideById(galleryId) {
+        let idx = filteredSlides.findIndex(s => s.id === galleryId);
+        if (idx === -1) {
+          activeFilter = `all`;
+          syncFilterButtons(`all`);
+          render();
+          idx = filteredSlides.findIndex(s => s.id === galleryId);
+        }
+        if (idx >= 0) {
+          currentIndex = idx;
+          updatePosition();
+        }
+      }
+
+      function step(delta) {
+        if (!filteredSlides.length) return;
+        currentIndex = (currentIndex + delta + filteredSlides.length) % filteredSlides.length;
+        updatePosition();
+        stopReel();
+      }
+
+      function goToIndex(idx) {
+        if (idx >= 0 && idx < filteredSlides.length) {
+          currentIndex = idx;
+          updatePosition();
+          stopReel();
+        }
+      }
+
+      function setFilter(subcultureId) {
+        activeFilter = subcultureId;
+        currentIndex = 0;
+        stopReel();
+        render();
+      }
+
+      function toggleAutoplay() {
+        const btn = document.getElementById(`btn-autoplay`);
+        if (autoplayTimer) {
+          clearInterval(autoplayTimer);
+          autoplayTimer = null;
+          if (btn) {
+            btn.classList.remove(`is-active`);
+            btn.setAttribute(`aria-pressed`, `false`);
+            btn.textContent = `▶ ავტო-სლაიდშოუ`;
+          }
+        } else {
+          autoplayTimer = setInterval(() => step(1), 4500);
+          if (btn) {
+            btn.classList.add(`is-active`);
+            btn.setAttribute(`aria-pressed`, `true`);
+            btn.textContent = `⏸ პაუზა`;
+          }
+        }
+      }
+
+      function stopReel() {
+        if (reelTimer) {
+          clearInterval(reelTimer);
+          reelTimer = null;
+        }
+        document.querySelectorAll(`.reel-play-btn`).forEach(b => {
+          b.textContent = `▶ ტრანსკრიპტის დაკვრა`;
+        });
+      }
+
+      function toggleReel(itemId) {
+        const item = ArchiveData.gallery.find(g => g.id === itemId);
+        if (!item || !item.transcriptLines) return;
+        const lineEl = document.getElementById(`reel-line-${itemId}`);
+        const progEl = document.getElementById(`reel-prog-${itemId}`);
+        const timeEl = document.getElementById(`reel-time-${itemId}`);
+        const btnEl = document.getElementById(`reel-btn-${itemId}`);
+
+        if (reelTimer) {
+          stopReel();
+          return;
+        }
+
+        if (btnEl) btnEl.textContent = `⏸ პაუზა`;
+
+        let stepIdx = 0;
+        reelProgressVal = 15;
+        function advance() {
+          const line = item.transcriptLines[stepIdx % item.transcriptLines.length];
+          if (lineEl) lineEl.textContent = line;
+          reelProgressVal = ((stepIdx % item.transcriptLines.length) + 1) * (100 / item.transcriptLines.length);
+          if (progEl) progEl.style.width = `${reelProgressVal}%`;
+          if (timeEl) {
+            const mins = String(stepIdx % item.transcriptLines.length).padStart(2, `0`);
+            timeEl.textContent = `0${mins}:24 / 03:30`;
+          }
+          stepIdx += 1;
+        }
+        advance();
+        reelTimer = setInterval(advance, 2400);
+      }
+
+      function init() {
+        render();
+        // Scenario 2 listener: Map marker click -> open matching photo/video slide in Gallery
+        EventBus.on(`archive:map-select`, function(detail) {
+          if (detail && detail.galleryId) {
+            goToSlideById(detail.galleryId);
+          }
+        });
+        EventBus.on(`archive:timeline-select`, function(detail) {
+          if (detail && detail.galleryId) {
+            goToSlideById(detail.galleryId);
+          }
+        });
+        EventBus.on(`archive:filter-subculture`, function(detail) {
+          if (detail && detail.subcultureId) {
+            setFilter(detail.subcultureId);
+          }
+        });
+      }
+
+      return { init, step, goToIndex, goToSlideById, toggleAutoplay, toggleReel };
+    })();
+
+    /* =========================================================================
+       MODULE 4: CHRONOLOGICAL TIMELINE (12 Distinct Events + Multi-Highlight)
+       ========================================================================= */
+    const TimelineModule = (function() {
+      let selectedId = `tl-04`;
+      let highlightedIds = new Set();
+      let activeFilter = `all`;
+
+      function renderNodes() {
+        const container = document.getElementById(`timeline-nodes`);
+        const countEl = document.getElementById(`timeline-count-label`);
+        if (!container) return;
+
+        const items = activeFilter === `all`
+          ? ArchiveData.timeline
+          : ArchiveData.timeline.filter(t => t.subculture === activeFilter);
+
+        if (countEl) countEl.textContent = `${items.length} მოვლენა`;
+
+        container.innerHTML = items.map(ev => {
+          const sc = ArchiveData.subcultures[ev.subculture];
+          const isSelected = ev.id === selectedId;
+          const isHigh = highlightedIds.has(ev.id);
+          return `
+            <button type="button"
+              class="tl-node ${isSelected ? `is-selected` : ``} ${isHigh ? `is-highlighted` : ``}"
+              data-tl-id="${ev.id}"
+              onclick="selectTimelineEvent('${ev.id}')">
+              <span class="tl-year">${ev.displayYear}</span>
+              <span class="tl-marker-dot shape-${sc ? sc.shape : `square`}" style="background:${sc ? sc.color : `var(--primary)`};" aria-hidden="true"></span>
+              <span class="tl-title">${ev.title}</span>
+              <span class="tl-city">${ev.city}</span>
+            </button>
+          `;
+        }).join(``);
+      }
+
+      function renderDetail() {
+        const panel = document.getElementById(`timeline-detail`);
+        if (!panel) return;
+        const ev = ArchiveData.timeline.find(t => t.id === selectedId) || ArchiveData.timeline[0];
+        if (!ev) return;
+        const sc = ArchiveData.subcultures[ev.subculture];
+
+        panel.innerHTML = `
+          <div>
+            <span class="bare-tag" style="color:${sc ? sc.color : `var(--primary)`};">${sc ? sc.labelKa : ``} · ${ev.displayYear}</span>
+            <h3 style="margin-top:var(--space-xs);">${ev.title}</h3>
+            <span class="mono-label">${ev.city}</span>
+          </div>
+          <blockquote class="detail-quote-box">${ev.quote}</blockquote>
+          <p style="margin:0;">${ev.summary}</p>
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm);">
+            <button type="button" class="btn btn-primary" onclick="selectTimelineEvent('${ev.id}', true)">
+              რუკაზე გაფრენა (flyTo)
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="scrollToSection('sec-gallery')">
+              გალერეაში ნახვა
+            </button>
+          </div>
+        `;
+      }
+
+      function selectEvent(eventId, shouldScrollMap) {
+        const ev = ArchiveData.timeline.find(t => t.id === eventId);
+        if (!ev) return;
+        selectedId = ev.id;
+        renderNodes();
+        renderDetail();
+
+        // Scenario 1: Timeline selection -> Map flyTo + Gallery sync
+        EventBus.emit(`archive:timeline-select`, {
+          eventId: ev.id,
+          locationId: ev.locationId,
+          galleryId: ev.galleryId,
+          subcultureId: ev.subculture,
+          statusText: `სცენარი 1: თაიმლაინი (${ev.displayYear}) → რუკა (${ev.city})`
+        });
+
+        if (shouldScrollMap) {
+          scrollToSection(`sec-map`);
+        }
+      }
+
+      function highlightEvents(eventIds) {
+        highlightedIds = new Set(eventIds || []);
+        if (eventIds && eventIds.length) {
+          selectedId = eventIds[0];
+        }
+        renderNodes();
+        renderDetail();
+        const firstEl = document.querySelector(`[data-tl-id="${selectedId}"]`);
+        if (firstEl) {
+          firstEl.scrollIntoView({ behavior: `smooth`, block: `nearest` });
+        }
+      }
+
+      function clearHighlights() {
+        highlightedIds.clear();
+        renderNodes();
+      }
+
+      function init() {
+        renderNodes();
+        renderDetail();
+
+        // Scenario 3 listener: D3.js click -> Highlight matching events on Timeline
+        EventBus.on(`archive:viz-select`, function(detail) {
+          if (detail && detail.eventIds) {
+            highlightEvents(detail.eventIds);
+          }
+        });
+        EventBus.on(`archive:map-select`, function(detail) {
+          if (detail && detail.timelineId) {
+            selectedId = detail.timelineId;
+            renderNodes();
+            renderDetail();
+          }
+        });
+        EventBus.on(`archive:filter-subculture`, function(detail) {
+          if (detail && detail.subcultureId) {
+            activeFilter = detail.subcultureId;
+            const firstMatch = activeFilter === `all`
+              ? ArchiveData.timeline[0]
+              : ArchiveData.timeline.find(t => t.subculture === activeFilter);
+            if (firstMatch) selectedId = firstMatch.id;
+            renderNodes();
+            renderDetail();
+          }
+        });
+      }
+
+      return { init, selectEvent, clearHighlights };
+    })();
+
+    /* =========================================================================
+       MODULE 5: INTERACTIVE VECTOR MAP (Leaflet.js + Natural Earth 50m)
+       ========================================================================= */
+    const MapModule = (function() {
+      let map = null;
+      const markersById = {};
+      let activeLocationId = `loc-islington`;
+
+      function renderSidebar(filterSubculture) {
+        const list = document.getElementById(`map-location-list`);
+        if (!list) return;
+        const locs = (!filterSubculture || filterSubculture === `all`)
+          ? ArchiveData.locations
+          : ArchiveData.locations.filter(l => l.subculture === filterSubculture);
+
+        list.innerHTML = `<div class="mono-label" style="border-bottom:var(--rule-column); padding-bottom:6px;">არქივის ლოკაციები (${locs.length})</div>` +
+          locs.map(loc => {
+            const sc = ArchiveData.subcultures[loc.subculture];
+            return `
+              <button type="button" class="map-loc-item ${loc.id === activeLocationId ? `is-active` : ``}" onclick="focusMapLocation('${loc.id}')">
+                <span class="mono-label" style="color:${sc ? sc.color : `var(--primary)`};">${loc.city} · ${sc ? sc.label : ``}</span>
+                <strong>${loc.name}</strong>
+                <span class="mono-label">[${loc.lat.toFixed(2)}, ${loc.lng.toFixed(2)}]</span>
+              </button>
+            `;
+          }).join(``);
+      }
+
+      function focusLocation(locationId, fromTimeline) {
+        const loc = ArchiveData.locations.find(l => l.id === locationId);
+        if (!loc) return;
+        activeLocationId = loc.id;
+        renderSidebar(currentGlobalFilter);
+
+        if (map) {
+          map.flyTo([loc.lat, loc.lng], loc.zoom || 5, { duration: 1.1 });
+          const m = markersById[loc.id];
+          if (m) {
+            setTimeout(() => { m.openPopup(); }, 300);
+          }
+        }
+
+        if (!fromTimeline) {
+          // Scenario 2: Map marker click -> Open matching Gallery slide + update Timeline
+          EventBus.emit(`archive:map-select`, {
+            locationId: loc.id,
+            galleryId: loc.galleryId,
+            timelineId: loc.timelineId,
+            subcultureId: loc.subculture,
+            statusText: `სცენარი 2: რუკის მარკერი (${loc.city}) → გალერეა (${loc.galleryId})`
+          });
+        }
+      }
+
+      function focusRegion(regionKey) {
+        if (!map) return;
+        const presets = {
+          world: { center: [46, 58], zoom: 2 },
+          london: { center: [52.2, -0.5], zoom: 5 },
+          berlin: { center: [52.51, 13.38], zoom: 5 },
+          belgrade: { center: [44.8, 20.45], zoom: 5 },
+          moscow: { center: [55.75, 37.62], zoom: 5 },
+          tokyo: { center: [35.67, 139.7], zoom: 5 }
+        };
+        const p = presets[regionKey] || presets.world;
+        map.flyTo(p.center, p.zoom, { duration: 0.9 });
+      }
+
+      function init() {
+        renderSidebar(`all`);
+        const mapEl = document.getElementById(`subculture-map`);
+        if (!mapEl || typeof L === `undefined`) return;
+
+        const oceanColor = getComputedStyle(document.documentElement).getPropertyValue(`--map-ocean`).trim() || `#dce5e8`;
+        const landColor = getComputedStyle(document.documentElement).getPropertyValue(`--map-land`).trim() || `#efe8da`;
+        const borderColor = getComputedStyle(document.documentElement).getPropertyValue(`--map-border`).trim() || `#a89d8b`;
+        const inkColor = getComputedStyle(document.documentElement).getPropertyValue(`--on-surface`).trim() || `#1a1817`;
+
+        map = L.map(`subculture-map`, {
+          center: [46, 58],
+          zoom: 2,
+          minZoom: 2,
+          maxZoom: 7,
+          scrollWheelZoom: false
+        });
+        map.attributionControl.addAttribution(`Boundaries: Natural Earth (public domain)`);
+
+        // Vector basemap: NO tileLayer — strictly TopoJSON Natural Earth 50m
+        fetch(`https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json`)
+          .then(r => r.json())
+          .then(topo => {
+            if (typeof topojson === `undefined`) return;
+            const geo = topojson.feature(topo, topo.objects.countries);
+            L.geoJSON(geo, {
+              style: {
+                fillColor: landColor,
+                fillOpacity: 1,
+                color: borderColor,
+                weight: 0.7
+              }
+            }).addTo(map);
+            map.invalidateSize();
+          })
+          .catch(() => {
+            // Fallback route lines remain visible even if offline
+          });
+
+        // Connect cultural corridor route lines
+        const corridorCoords = [
+          [51.4875, -0.1687],
+          [52.5106, 13.3822],
+          [44.7866, 20.4489],
+          [55.7558, 37.6173],
+          [35.6702, 139.7027]
+        ];
+        L.polyline(corridorCoords, {
+          color: inkColor,
+          weight: 1.5,
+          dashArray: `5 5`,
+          opacity: 0.55
+        }).addTo(map);
+
+        // Plot all 10 real coordinate markers
+        ArchiveData.locations.forEach(loc => {
+          const sc = ArchiveData.subcultures[loc.subculture];
+          const color = sc ? sc.color : inkColor;
+          const marker = L.circleMarker([loc.lat, loc.lng], {
+            radius: 8,
+            color: inkColor,
+            weight: 2,
+            fillColor: color,
+            fillOpacity: 0.92
+          }).addTo(map);
+
+          const popupHtml = `
+            <div style="min-width:210px;">
+              <div style="font-family:var(--font-label); font-size:11px; font-weight:700; color:${color};">${sc ? sc.label : ``}</div>
+              <strong style="font-size:14px; display:block; margin:2px 0 4px;">${loc.name}</strong>
+              <p style="font-size:12px; margin:0 0 8px; line-height:1.4;">${loc.summary}</p>
+              <button type="button" onclick="scrollToSection('sec-gallery')" style="background:var(--primary); color:var(--on-primary); border:0; padding:4px 8px; font-family:var(--font-label); font-size:11px; font-weight:700; cursor:pointer;">
+                გალერეაში ნახვა →
+              </button>
+            </div>
+          `;
+          marker.bindPopup(popupHtml);
+          marker.on(`click`, function() {
+            focusLocation(loc.id, false);
+          });
+          markersById[loc.id] = marker;
+        });
+
+        setTimeout(() => { if (map) map.invalidateSize(); }, 250);
+
+        // Scenario 1 listener: Timeline select -> Leaflet flyTo
+        EventBus.on(`archive:timeline-select`, function(detail) {
+          if (detail && detail.locationId) {
+            focusLocation(detail.locationId, true);
+          }
+        });
+        EventBus.on(`archive:filter-subculture`, function(detail) {
+          if (detail && detail.subcultureId) {
+            renderSidebar(detail.subcultureId);
+            const firstLoc = detail.subcultureId === `all`
+              ? null
+              : ArchiveData.locations.find(l => l.subculture === detail.subcultureId);
+            if (firstLoc) {
+              focusLocation(firstLoc.id, true);
+            } else {
+              focusRegion(`world`);
+            }
+          }
+        });
+      }
+
+      return { init, focusLocation, focusRegion };
+    })();
+
+    /* =========================================================================
+       MODULE 6: D3.JS DATA VISUALIZATION (20 Records + Scenario 3 Sync)
+       ========================================================================= */
+    const VizModule = (function() {
+      let currentMetric = `impact`;
+      let selectedRecordId = `vz-11`;
+      let activeFilter = `all`;
+
+      const metricLabels = {
+        impact: `კულტურული გავლენის ინდექსი (0–100)`,
+        diy: `DIY / ანტისისტემური წინააღმდეგობა (0–100)`,
+        barrier: `ეკონომიკური ბარიერი / სტატუსის ფასი (0–100)`
+      };
+
+      function renderLegend() {
+        const leg = document.getElementById(`viz-legend`);
+        if (!leg) return;
+        leg.innerHTML = Object.values(ArchiveData.subcultures).map(sc => `
+          <span class="legend-chip">
+            <span class="legend-swatch" style="background:${sc.color};"></span>
+            <span>${sc.label}</span>
+          </span>
+        `).join(``);
+      }
+
+      function renderInspector() {
+        const panel = document.getElementById(`viz-inspector`);
+        if (!panel) return;
+        const rec = ArchiveData.vizRecords.find(r => r.id === selectedRecordId) || ArchiveData.vizRecords[0];
+        if (!rec) return;
+        const sc = ArchiveData.subcultures[rec.subculture];
+
+        panel.innerHTML = `
+          <div>
+            <span class="bare-tag" style="color:${sc ? sc.color : `var(--primary)`};">${sc ? sc.labelKa : ``} · ${rec.year}</span>
+            <h3 style="margin-top:var(--space-xs);">${rec.label}</h3>
+          </div>
+          <p style="margin:0;">${rec.note}</p>
+          <div class="slide-specs">
+            <div><strong>კულტურული გავლენა:</strong> ${rec.impact} / 100</div>
+            <div><strong>DIY წინააღმდეგობა:</strong> ${rec.diy} / 100</div>
+            <div><strong>ეკონომიკური სტატუს-ბარიერი:</strong> ${rec.barrier} / 100</div>
+          </div>
+          <div>
+            <span class="mono-label">დაკავშირებული თაიმლაინ მოვლენები (${rec.eventIds.length}):</span>
+            <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs); margin-top:var(--space-xs);">
+              ${rec.eventIds.map(eid => {
+                const ev = ArchiveData.timeline.find(t => t.id === eid);
+                return ev ? `<button type="button" class="btn btn-secondary" onclick="jumpFromVizToTimeline('${ev.id}')">${ev.displayYear}: ${ev.city}</button>` : ``;
+              }).join(``)}
+            </div>
+          </div>
+        `;
+      }
+
+      function drawChart() {
+        const container = document.getElementById(`d3-chart`);
+        const tooltip = document.getElementById(`d3-tooltip`);
+        if (!container || typeof d3 === `undefined`) return;
+
+        // Clear existing SVG only, keep tooltip
+        d3.select(container).selectAll(`svg`).remove();
+
+        const width = Math.max(container.clientWidth || 640, 320);
+        const height = 410;
+        const margin = { top: 28, right: 28, bottom: 48, left: 52 };
+        const innerW = width - margin.left - margin.right;
+        const innerH = height - margin.top - margin.bottom;
+
+        const ink = getComputedStyle(document.documentElement).getPropertyValue(`--on-surface`).trim() || `#1a1817`;
+        const variant = getComputedStyle(document.documentElement).getPropertyValue(`--on-surface-variant`).trim() || `#4d4845`;
+        const gridColor = getComputedStyle(document.documentElement).getPropertyValue(`--outline-variant`).trim() || `#cdc3b2`;
+
+        const svg = d3.select(container)
+          .append(`svg`)
+          .attr(`viewBox`, `0 0 ${width} ${height}`)
+          .attr(`width`, `100%`)
+          .attr(`height`, height)
+          .attr(`role`, `img`)
+          .attr(`aria-label`, `სუბკულტურების 20 მონაცემის D3.js ვიზუალიზაცია`);
+
+        const g = svg.append(`g`).attr(`transform`, `translate(${margin.left},${margin.top})`);
+
+        const x = d3.scaleLinear().domain([1974, 2025]).range([0, innerW]);
+        const y = d3.scaleLinear().domain([0, 105]).range([innerH, 0]);
+
+        // Horizontal gridlines (Broadsheet style: horizontal only, no chart box)
+        g.append(`g`)
+          .call(d3.axisLeft(y).ticks(5).tickSize(-innerW).tickFormat(``))
+          .selectAll(`line`)
+          .attr(`stroke`, gridColor)
+          .attr(`stroke-dasharray`, `3,3`);
+        g.selectAll(`.domain`).remove();
+
+        // X Axis
+        const xAxis = g.append(`g`)
+          .attr(`transform`, `translate(0,${innerH})`)
+          .call(d3.axisBottom(x).ticks(8).tickFormat(d3.format(`d`)));
+        xAxis.selectAll(`path, line`).attr(`stroke`, ink);
+        xAxis.selectAll(`text`)
+          .attr(`fill`, variant)
+          .style(`font-family`, `var(--font-label)`)
+          .style(`font-size`, `11px`);
+
+        // Y Axis
+        const yAxis = g.append(`g`).call(d3.axisLeft(y).ticks(5));
+        yAxis.selectAll(`path`).attr(`stroke`, ink);
+        yAxis.selectAll(`line`).attr(`stroke`, ink);
+        yAxis.selectAll(`text`)
+          .attr(`fill`, variant)
+          .style(`font-family`, `var(--font-label)`)
+          .style(`font-size`, `11px`);
+
+        // Y Axis title
+        g.append(`text`)
+          .attr(`x`, 0)
+          .attr(`y`, -12)
+          .attr(`fill`, ink)
+          .style(`font-family`, `var(--font-label)`)
+          .style(`font-size`, `11px`)
+          .style(`font-weight`, `700`)
+          .text(metricLabels[currentMetric]);
+
+        const records = ArchiveData.vizRecords;
+
+        // Draw connecting trend line per subculture
+        const lineGen = d3.line()
+          .x(d => x(d.year))
+          .y(d => y(d[currentMetric]));
+
+        Object.keys(ArchiveData.subcultures).forEach(scKey => {
+          const sc = ArchiveData.subcultures[scKey];
+          const scPts = records.filter(r => r.subculture === scKey).sort((a, b) => a.year - b.year);
+          const isDimmed = activeFilter !== `all` && activeFilter !== scKey;
+          g.append(`path`)
+            .datum(scPts)
+            .attr(`fill`, `none`)
+            .attr(`stroke`, sc.color)
+            .attr(`stroke-width`, 1.75)
+            .attr(`stroke-opacity`, isDimmed ? 0.15 : 0.55)
+            .attr(`d`, lineGen);
+        });
+
+        // Plot 20 data points
+        const nodes = g.selectAll(`.viz-node`)
+          .data(records, d => d.id)
+          .join(`g`)
+          .attr(`class`, `viz-node`)
+          .attr(`transform`, d => `translate(${x(d.year)},${y(d[currentMetric])})`)
+          .style(`cursor`, `pointer`)
+          .on(`mouseenter`, function(event, d) {
+            if (!tooltip) return;
+            const sc = ArchiveData.subcultures[d.subculture];
+            tooltip.innerHTML = `<strong>${d.label} (${d.year})</strong><br>${sc ? sc.label : ``}<br>${metricLabels[currentMetric].split(` (`)[0]}: <strong>${d[currentMetric]}</strong>`;
+            tooltip.style.opacity = `1`;
+            const rect = container.getBoundingClientRect();
+            const px = Math.min(event.clientX - rect.left + 12, Math.max(container.clientWidth - 270, 10));
+            const py = Math.max(event.clientY - rect.top - 50, 8);
+            tooltip.style.left = `${px}px`;
+            tooltip.style.top = `${py}px`;
+          })
+          .on(`mouseleave`, function() {
+            if (tooltip) tooltip.style.opacity = `0`;
+          })
+          .on(`click`, function(event, d) {
+            selectRecord(d.id);
+          });
+
+        nodes.append(`circle`)
+          .attr(`r`, d => d.id === selectedRecordId ? 9 : 6.5)
+          .attr(`fill`, d => {
+            const sc = ArchiveData.subcultures[d.subculture];
+            return sc ? sc.color : ink;
+          })
+          .attr(`fill-opacity`, d => (activeFilter === `all` || activeFilter === d.subculture) ? 0.92 : 0.2)
+          .attr(`stroke`, ink)
+          .attr(`stroke-width`, d => d.id === selectedRecordId ? 3 : 1.5);
+
+        // Direct inline annotations on key turning points
+        const annotatedIds = new Set([`vz-01`, `vz-06`, `vz-10`, `vz-11`, `vz-13`, `vz-17`, `vz-20`]);
+        nodes.filter(d => annotatedIds.has(d.id))
+          .append(`text`)
+          .attr(`x`, d => d.year > 2015 ? -10 : 10)
+          .attr(`y`, -8)
+          .attr(`text-anchor`, d => d.year > 2015 ? `end` : `start`)
+          .attr(`fill`, ink)
+          .style(`font-family`, `var(--font-label)`)
+          .style(`font-size`, `10px`)
+          .style(`font-weight`, `700`)
+          .text(d => `${d.year} · ${d.label.split(` (`)[0]}`);
+      }
+
+      function selectRecord(recordId) {
+        const rec = ArchiveData.vizRecords.find(r => r.id === recordId);
+        if (!rec) return;
+        selectedRecordId = rec.id;
+        drawChart();
+        renderInspector();
+
+        // Scenario 3: D3.js selection -> Highlight matching events on Timeline
+        EventBus.emit(`archive:viz-select`, {
+          recordId: rec.id,
+          subcultureId: rec.subculture,
+          eventIds: rec.eventIds,
+          statusText: `სცენარი 3: D3 (${rec.label}) → თაიმლაინზე გამოიკვეთა ${rec.eventIds.length} მოვლენა`
+        });
+      }
+
+      function setMetric(metricKey) {
+        if (metricLabels[metricKey]) {
+          currentMetric = metricKey;
+          drawChart();
+        }
+      }
+
+      function init() {
+        renderLegend();
+        drawChart();
+        renderInspector();
+
+        EventBus.on(`archive:filter-subculture`, function(detail) {
+          if (detail && detail.subcultureId) {
+            activeFilter = detail.subcultureId;
+            if (activeFilter !== `all`) {
+              const first = ArchiveData.vizRecords.find(r => r.subculture === activeFilter);
+              if (first) selectedRecordId = first.id;
+            }
+            drawChart();
+            renderInspector();
+          }
+        });
+
+        window.addEventListener(`resize`, function() {
+          drawChart();
+        });
+      }
+
+      return { init, setMetric, selectRecord };
+    })();
+
+    /* =========================================================================
+       MODULE 7: GLOBAL HOISTED EVENT HANDLERS & INITIALIZATION
+       ========================================================================= */
+    let currentGlobalFilter = `all`;
+
+    function syncFilterButtons(subcultureId) {
+      const wrap = document.getElementById(`subculture-filters`);
+      if (!wrap) return;
+      wrap.querySelectorAll(`button[data-subculture]`).forEach(btn => {
+        btn.classList.toggle(`is-active`, btn.dataset.subculture === subcultureId);
+      });
+    }
+
+    function filterBySubculture(subcultureId) {
+      currentGlobalFilter = subcultureId;
+      syncFilterButtons(subcultureId);
+      const scName = subcultureId === `all` ? `ყველა სუბკულტურა` : (ArchiveData.subcultures[subcultureId]?.label || subcultureId);
+      EventBus.emit(`archive:filter-subculture`, {
+        subcultureId,
+        statusText: `ფილტრი: ${scName}`
+      });
+    }
+
+    function scrollToSection(sectionId) {
+      const el = document.getElementById(sectionId);
+      if (el) {
+        el.scrollIntoView({ behavior: `smooth`, block: `start` });
+      }
+    }
+
+    function openContactPhoto(galleryId, title) {
+      GalleryModule.goToSlideById(galleryId);
+      const stage = document.getElementById(`gallery-stage`);
+      if (stage) stage.scrollIntoView({ behavior: `smooth`, block: `nearest` });
+      EventBus.emit(`archive:gallery-change`, {
+        galleryId,
+        statusText: `ფოტოარქივი: ${title}`
+      });
+    }
+
+    function stepGallery(delta) {
+      GalleryModule.step(delta);
+    }
+
+    function goToGalleryIndex(idx) {
+      GalleryModule.goToIndex(idx);
+    }
+
+    function toggleAutoplay() {
+      GalleryModule.toggleAutoplay();
+    }
+
+    function toggleReelPlay(itemId) {
+      GalleryModule.toggleReel(itemId);
+    }
+
+    function jumpFromGalleryToMap(locationId, timelineId, galleryId) {
+      MapModule.focusLocation(locationId, true);
+      EventBus.emit(`archive:gallery-change`, {
+        galleryId,
+        statusText: `გალერეა → რუკა (${locationId})`
+      });
+      scrollToSection(`sec-map`);
+    }
+
+    function jumpFromGalleryToTimeline(timelineId) {
+      TimelineModule.selectEvent(timelineId, false);
+      scrollToSection(`sec-timeline`);
+    }
+
+    function selectTimelineEvent(eventId, shouldScrollMap) {
+      TimelineModule.selectEvent(eventId, Boolean(shouldScrollMap));
+    }
+
+    function clearTimelineHighlights() {
+      TimelineModule.clearHighlights();
+    }
+
+    function focusMapLocation(locationId) {
+      MapModule.focusLocation(locationId, false);
+    }
+
+    function focusMapRegion(regionKey) {
+      MapModule.focusRegion(regionKey);
+    }
+
+    function changeVizMetric(metricKey) {
+      VizModule.setMetric(metricKey);
+    }
+
+    function jumpFromVizToTimeline(eventId) {
+      TimelineModule.selectEvent(eventId, false);
+      scrollToSection(`sec-timeline`);
+    }
+
+    document.addEventListener(`DOMContentLoaded`, function() {
+      GalleryModule.init();
+      TimelineModule.init();
+      MapModule.init();
+      VizModule.init();
+
+      if (typeof lucide !== `undefined`) {
+        lucide.createIcons();
+      }
+
+      // Keyboard navigation for gallery
+      document.addEventListener(`keydown`, function(e) {
+        const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : ``;
+        if (tag === `input` || tag === `select` || tag === `textarea`) return;
+        if (e.key === `ArrowLeft`) {
+          GalleryModule.step(-1);
+        } else if (e.key === `ArrowRight`) {
+          GalleryModule.step(1);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
